@@ -12,7 +12,9 @@ import '@fontsource/barlow-condensed/latin-ext-800.css'
 import './index.css'
 import App from './App'
 import { installSheetDrag } from './sheetDrag'
+import { installTheme } from './theme'
 
+installTheme()
 installSheetDrag()
 
 createRoot(document.getElementById('root')!).render(

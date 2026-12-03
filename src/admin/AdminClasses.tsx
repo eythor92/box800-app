@@ -68,7 +68,7 @@ export default function AdminClasses() {
                   <Link to={`/thjalfari/timi/${c.id}`} className="row ellipsis" style={{ fontWeight: 700, textDecoration: 'none', gap: 8, minWidth: 0 }}><span className="dot" style={{ background: c.color }} />{c.program}{c.cancelled && <span className="badge badge-danger">AFLÝST</span>}</Link>
                   <button className="icon-btn" style={{ width: 32, height: 32, flexShrink: 0 }} aria-label={'Breyta ' + c.program} onClick={() => { const base = programs?.find((p) => p.id === c.program_id)?.name ?? ''; const t = c.program === base ? '' : c.program; setEc({ id: c.id, title: t, base, coach_id: c.coach_id ?? '', cap: c.cap, oldCap: c.cap, oldCoach: c.coach_id ?? '', oldTitle: t }) }}><Icon name="edit" size={16} /></button>
                 </div>
-                <div style={{ color: '#c3cad1' }}>{c.coach_name ?? '–'}</div>
+                <div style={{ color: 'var(--text-3)' }}>{c.coach_name ?? '–'}</div>
                 <div style={{ fontWeight: 700, color: c.booked > c.cap ? 'var(--warn)' : undefined }}>{c.booked} / {c.cap}</div>
                 <div className="stepper">
                   <button aria-label="Fækka plássum" onClick={() => setCap(c.id, c.cap - 1, sc)}>−</button>

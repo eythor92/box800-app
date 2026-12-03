@@ -30,7 +30,7 @@ export default function AdminInsights() {
   const cards: ['attend' | 'noshow' | 'pr', string, string, string][] = [
     ['attend', 'Mæta oftast', 'tímar', 'var(--ok)'],
     ['noshow', 'Skrópa oftast', 'sinnum', 'var(--warn)'],
-    ['pr', 'Flest PR', 'PR', '#f2b84b'],
+    ['pr', 'Flest PR', 'PR', 'var(--warn)'],
   ]
 
   return (

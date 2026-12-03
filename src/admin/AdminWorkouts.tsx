@@ -36,7 +36,7 @@ export default function AdminWorkouts() {
 
       <div className="row" style={{ gap: 26, marginTop: 22, borderBottom: '1px solid var(--line)' }}>
         {([['day', 'DAGUR'], ['builder', 'VIKURITILL'], ['week', 'YFIRLIT']] as const).map(([v, l]) => (
-          <button key={v} onClick={() => setView(v)} style={{ minHeight: 44, fontWeight: 700, letterSpacing: .8, fontSize: 14, color: view === v ? '#fff' : 'var(--muted)', borderBottom: `3px solid ${view === v ? 'var(--accent)' : 'transparent'}` }}>{l}</button>
+          <button key={v} onClick={() => setView(v)} style={{ minHeight: 44, fontWeight: 700, letterSpacing: .8, fontSize: 14, color: view === v ? 'var(--hi)' : 'var(--muted)', borderBottom: `3px solid ${view === v ? 'var(--accent)' : 'transparent'}` }}>{l}</button>
         ))}
       </div>
 
@@ -162,7 +162,7 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
     } catch (e) { toast(errMsg(e)) } finally { setSaving(false) }
   }
 
-  const status = dirty ? ['ÓVISTAÐAR BREYTINGAR', '#3b321f', '#f2c97a'] : !saved ? ['VANTAR', '#3a2424', '#f0b0b0'] : saved.status === 'published' ? ['BIRT', '#1f3b2c', '#8fe0b0'] : ['DRÖG', '#2a2e33', '#c3cad1']
+  const status = dirty ? ['ÓVISTAÐAR BREYTINGAR', 'var(--warn-bg)', 'var(--warn)'] : !saved ? ['VANTAR', 'var(--error-bg)', 'var(--error-text)'] : saved.status === 'published' ? ['BIRT', 'var(--ok-bg)', 'var(--ok)'] : ['DRÖG', 'var(--hover)', 'var(--text-3)']
   const p = programs?.find((x) => x.id === prog)
 
   const body = (
@@ -180,7 +180,7 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
             )}
 
             {w.components.map((c, i) => (
-              <div key={i} style={{ marginTop: 16, border: '1px solid #30353b', borderRadius: 3, background: 'var(--bg)', padding: '12px 16px 16px' }}>
+              <div key={i} style={{ marginTop: 16, border: '1px solid var(--line-3)', borderRadius: 3, background: 'var(--bg)', padding: '12px 16px 16px' }}>
                 <div className="row" style={{ gap: 4 }}>
                   <span className="label grow"><span style={{ color: 'var(--accent)' }}>{i + 1}.</span> {LABEL[c.type]}</span>
                   <button className="icon-btn" style={{ width: 36, height: 36 }} aria-label="Færa upp" onClick={() => i > 0 && set((n) => { [n.components[i - 1], n.components[i]] = [n.components[i], n.components[i - 1]] })}><Icon name="up" size={18} /></button>
@@ -323,7 +323,7 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
                 ['metcon', 'Æfing (einu sinni)', 'Texti, athugasemd, skráning og skölun', true],
               ] as const).map(([t, l, d, main]) => (
                 <button key={t} onClick={() => add({ type: t, title: t === 'metcon' && !w.components.length ? cap1(dayLabel(day, true).split(' ')[0]) : '', body: '', scoring: t === 'metcon' ? 'Hak (lokið)' : undefined, scaling: 'Engin' })}
-                  className="row" style={{ minHeight: 58, padding: '0 16px', borderRadius: 3, border: `1.5px solid ${main ? 'var(--accent)' : '#30353b'}`, background: main ? '#162430' : 'transparent' }}>
+                  className="row" style={{ minHeight: 58, padding: '0 16px', borderRadius: 3, border: `1.5px solid ${main ? 'var(--accent)' : 'var(--line-3)'}`, background: main ? 'var(--hover)' : 'transparent' }}>
                   <span className="grow"><span style={{ display: 'block', color: 'var(--accent)', fontWeight: 700 }}>{l}</span><span className="muted" style={{ fontSize: 13 }}>{d}</span></span>
                   {main && <span className="badge badge-accent">MEST NOTAÐ</span>}
                 </button>
@@ -364,7 +364,7 @@ function CompPreview({ c, onOpen }: { c: WorkoutComponent; onOpen: () => void })
   const sub = c.type === 'lift' ? `${c.sets ?? 1} x ${c.reps ?? 5}` : c.type === 'metcon' && c.scoring && c.scoring !== 'Engin skráning' && c.scoring !== 'Hak (lokið)' ? `Skor: ${c.scoring}${c.scoring === 'Tími' && (c.rounds ?? 1) > 1 ? ` · ${c.rounds} umferðir` : ''}` : null
   return (
     <div style={{ marginTop: 6 }}>
-      <button type="button" onClick={onOpen} title="Smelltu til að breyta" style={{ color: 'var(--accent)', fontWeight: 800, fontSize: c.type === 'header' ? 22 : 19, textAlign: 'left', textDecoration: 'underline', textDecorationColor: 'rgba(198,204,214,.35)', textUnderlineOffset: 4, padding: '4px 0' }}>{title}</button>
+      <button type="button" onClick={onOpen} title="Smelltu til að breyta" style={{ color: 'var(--accent)', fontWeight: 800, fontSize: c.type === 'header' ? 22 : 19, textAlign: 'left', textDecoration: 'underline', textDecorationColor: 'var(--accent-line)', textUnderlineOffset: 4, padding: '4px 0' }}>{title}</button>
       {sub && <div style={{ fontStyle: 'italic', color: 'var(--text-2)', marginTop: 2 }}>{sub}</div>}
       {c.type !== 'header' && parseLines(c.body).filter((l) => l.t.trim() || l.b).map((l, j) => <div key={j} style={{ fontWeight: l.b ? 800 : 400, marginTop: 2 }}>{l.t}</div>)}
       {c.comment && <div className="muted" style={{ fontStyle: 'italic', marginTop: 8, fontSize: 14 }}>{c.comment}</div>}

@@ -10,6 +10,18 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="icon-192.png" />
     <title>BOX800</title>
+    <script>
+      // Ljóst eða dökkt útlit strax, áður en appið hleðst (svo skjárinn blikki ekki)
+      (function () {
+        try {
+          var p = localStorage.getItem('box800-theme');
+          var t = p === 'light' || (p === 'system' && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+          if (location.hash.indexOf('#/kiosk') === 0) t = 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+          if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

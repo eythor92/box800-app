@@ -45,11 +45,11 @@ export default function AdminShell() {
           ))}
           <Link to="/" className="grp" style={{ marginTop: 10 }}><Icon name="back" size={20} />AFTUR Í APPIÐ</Link>
         </nav>
-        <div className="row" style={{ marginTop: 'auto', padding: '16px 8px 0', borderTop: '1px solid #23272b', width: '100%' }}>
+        <div className="row" style={{ marginTop: 'auto', padding: '16px 8px 0', borderTop: '1px solid var(--line)', width: '100%' }}>
           <Avatar src={me.avatar_url} name={me.full_name} size={40} />
           <div className="grow">
             <div style={{ fontWeight: 700, fontSize: 14 }}>{me.full_name}</div>
-            <span className="badge" style={{ background: 'var(--warn)', color: '#0b0c0e' }}>EIGANDI</span>
+            <span className="badge" style={{ background: 'var(--warn)', color: 'var(--warn-ink)' }}>EIGANDI</span>
           </div>
           <button className="icon-btn" aria-label="Skrá út" onClick={() => api.signOut()}><Icon name="logout" size={20} /></button>
         </div>

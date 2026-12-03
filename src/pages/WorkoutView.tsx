@@ -33,7 +33,7 @@ export function WorkoutRender({ w, ctx }: { w: Workout; ctx?: ScoreCtx }) {
             <div className="b">
               {c.type === 'video' && c.url && <a href={c.url} target="_blank" rel="noreferrer">▶ Horfa á myndband</a>}
               {(c.type === 'metcon' || c.type === 'lift') && parseLines(c.body).map((l, j) => <div key={j} style={{ fontWeight: l.b ? 700 : 400, minHeight: 6 }}>{l.t}</div>)}
-              {c.comment && <div style={{ marginTop: 8, color: '#c3cad1', fontStyle: 'italic' }}>{c.comment}</div>}
+              {c.comment && <div style={{ marginTop: 8, color: 'var(--text-3)', fontStyle: 'italic' }}>{c.comment}</div>}
               {sc && !ctx && <div className="score">Skráðu: {sc}{sc === 'Tími' && (c.rounds ?? 1) > 1 ? ` fyrir ${c.rounds} umferðir` : ''}{c.scaling && c.scaling !== 'Engin' ? ' · ' + c.scaling : ''}</div>}
             </div>
             {ctx && kind && w.id && (
@@ -82,7 +82,7 @@ export default function WorkoutView({ coach = false }: { coach?: boolean }) {
       </div>
       <div style={{ padding: '20px 16px 0' }}>
         <div className="display" style={{ fontSize: 28 }}>{p?.name} – {dayLabel(day)}</div>
-        {coach && <div className="stat" style={{ marginTop: 10, fontSize: 14, color: '#b9c1ca' }}>Aðeins eigandi skrifar og breytir æfingum, í stjórnborðinu.{w && w.status !== 'published' ? ' Þessi æfing er enn í drögum.' : ''}</div>}
+        {coach && <div className="stat" style={{ marginTop: 10, fontSize: 14, color: 'var(--text-3)' }}>Aðeins eigandi skrifar og breytir æfingum, í stjórnborðinu.{w && w.status !== 'published' ? ' Þessi æfing er enn í drögum.' : ''}</div>}
         {scorable && w?.id && (
           <button className="lb-link" onClick={() => nav(`/stigatafla/${w.id}?d=${day}`)}><Icon name="chart" size={20} /><span className="grow">Skoða stigatöflu</span><Icon name="next" size={18} /></button>
         )}

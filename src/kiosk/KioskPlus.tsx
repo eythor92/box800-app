@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon'
 import { fullscreen, useLocal, useWakeLock } from './shared'
 import { PANEL_NAMES, type PanelCfg, type PanelType } from './panel'
 import Coachboard from './Coachboard'
+import { forceDark } from '../theme'
 import WorkoutPanel from './WorkoutPanel'
 
 interface Layout { panels: PanelCfg[]; split: number; rail: boolean }
@@ -24,6 +25,7 @@ export default function KioskPlus() {
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
   useWakeLock()
+  useEffect(() => { forceDark(true); return () => forceDark(false) }, [])
   const [layout, setLayout] = useLocal<Layout | { panels: null; split: number; rail: boolean }>('box800-kioskplus', { panels: null, split: 0.62, rail: true })
   const [setup, setSetup] = useState(false)
   const [fs, setFs] = useState(!!document.fullscreenElement)

@@ -62,7 +62,7 @@ export default function Home() {
       <div className="h-col">
       {/* Vikuröð */}
       <section className="h-streak" style={{ marginTop: 18 }}>
-        <div className="h-flame"><Icon name="flame" size={34} color={streak ? '#f2b84b' : 'var(--muted)'} /><b>{streak}</b></div>
+        <div className="h-flame"><Icon name="flame" size={34} color={streak ? 'var(--warn)' : 'var(--muted)'} /><b>{streak}</b></div>
         <div className="grow">
           <div className="h-sh">{streak} {streak % 10 === 1 && streak % 100 !== 11 ? 'vika' : 'vikur'} í röð</div>
           <div className="h-week">

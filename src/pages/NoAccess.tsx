@@ -24,7 +24,7 @@ export default function NoAccess() {
       <section className="h-hero" style={{ paddingBottom: 30 }}>
         <div className="h-kicker">{kyn(me.gender, 'Velkomin', 'Velkominn')}{first ? ', ' + first : ''}</div>
         <div className="h-big">Aðgangurinn þinn er tilbúinn</div>
-        <p style={{ color: '#d9dde2', fontSize: 16, lineHeight: 1.5, marginTop: 12 }}>
+        <p style={{ color: 'var(--text-2)', fontSize: 16, lineHeight: 1.5, marginTop: 12 }}>
           Til að bóka tíma, sjá tímatöfluna og æfingu dagsins þarftu kort eða áskrift hjá BOX800.
         </p>
         <a className="btn btn-primary btn-block" style={{ marginTop: 16, height: 52 }} href={BUY_URL} target="_blank" rel="noreferrer">Kaupa kort eða áskrift</a>

@@ -35,7 +35,7 @@ export default function AdminMembers() {
   const inTab = (st: Tab, t: Tab, role?: string) => t === 'all' || (t === 'staff' ? role !== 'member' : t === 'active' ? st !== 'inactive' && st !== 'suspended' : st === t)
   const shown = rows.filter((m) => inTab(m.st, tab, m.role) && (!q || `${m.full_name} ${m.email} ${m.phone}`.toLowerCase().includes(q.toLowerCase())))
   const tabs: [Tab, string][] = [['active', 'Virkir'], ['new', 'Nýir'], ['expiring', 'Áskrift að renna út'], ['staff', 'Starfsfólk'], ['suspended', 'Í bið'], ['inactive', 'Óvirkir'], ['all', 'Allir']]
-  const flag: Record<string, [string, string, string]> = { new: ['NÝR', '#1f3b2c', '#8fe0b0'], expiring: ['RENNUR ÚT', '#3b321f', '#f2c97a'], inactive: ['ÓVIRKUR', '#2a2e33', '#9aa3ad'], suspended: ['Í BIÐ', '#3b321f', '#f2c97a'] }
+  const flag: Record<string, [string, string, string]> = { new: ['NÝR', 'var(--ok-bg)', 'var(--ok)'], expiring: ['RENNUR ÚT', 'var(--warn-bg)', 'var(--warn)'], inactive: ['ÓVIRKUR', 'var(--hover)', 'var(--muted)'], suspended: ['Í BIÐ', 'var(--warn-bg)', 'var(--warn)'] }
   const cols = 'minmax(0,2fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 100px 44px'
 
   const kt = (nw?.kt ?? '').replace(/\D/g, '')
@@ -55,7 +55,7 @@ export default function AdminMembers() {
         <button className="btn btn-primary" onClick={() => setNw({ first: '', last: '', email: '', phone: '', kt: '', note: '', emergency: '', child: false })}>+ Nýr iðkandi</button>
       </div>
       {inbox && inbox.length > 0 && (
-        <section className="a-card" style={{ marginTop: 20, borderColor: '#f2b84b' }}>
+        <section className="a-card" style={{ marginTop: 20, borderColor: 'var(--warn)' }}>
           <h2 className="mp-h" style={{ marginTop: 0 }}>Kemst ekki inn <span className="badge badge-warn" style={{ marginLeft: 6 }}>{inbox.length}</span></h2>
           <div className="muted" style={{ fontSize: 14, marginBottom: 6 }}>Iðkendur sem segjast hafa keypt en komast ekki inn. Opnaðu prófílinn og bættu við áskrift, merktu svo afgreitt.</div>
           {inbox.map((m) => (
@@ -103,7 +103,7 @@ export default function AdminMembers() {
                 </div>
                 <div>{m.plan ?? '—'}</div>
                 <div style={{ color: m.st === 'expiring' ? 'var(--warn)' : undefined }}>{m.ends_on ? dayLabel(m.ends_on) : m.plan ? 'Endurnýjast' : '—'}</div>
-                <div style={{ color: '#c3cad1' }}>{m.last_class ? relDay(m.last_class) : '—'}</div>
+                <div style={{ color: 'var(--text-3)' }}>{m.last_class ? relDay(m.last_class) : '—'}</div>
                 <div style={{ fontWeight: 700 }}>{m.visits_30}</div>
                 <Icon name="next" size={18} color="var(--muted)" />
               </button>

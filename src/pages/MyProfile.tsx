@@ -3,6 +3,7 @@ import type { Profile } from '../api'
 import { useApp, useData } from '../ctx'
 import AvatarUpload from '../components/AvatarUpload'
 import { dayLabel, errMsg, today } from '../util'
+import { getThemePref, setThemePref, type ThemePref } from '../theme'
 
 /** Prófíllinn minn: mynd, sími og neyðartengiliður. Iðkandi breytir sjálfur. */
 export default function MyProfile() {
@@ -11,6 +12,8 @@ export default function MyProfile() {
   const { data: ms } = useData((a) => a.membershipsOf(me.id), [me.id])
   const [f, setF] = useState<Partial<Profile>>({})
   const [busy, setBusy] = useState(false)
+  const [theme, setTheme] = useState<ThemePref>(getThemePref)
+  const pickTheme = (t: ThemePref) => { setTheme(t); setThemePref(t) }
   useEffect(() => { if (p) setF({ full_name: p.full_name, phone: p.phone, gender: p.gender, emergency: p.emergency, emergency_phone: p.emergency_phone }) }, [p])
   const live = (ms ?? []).find((m) => m.status === 'active' && (!m.ends_on || m.ends_on >= today()))
 
@@ -39,6 +42,13 @@ export default function MyProfile() {
         <div className="k">Áskrift</div>
         <div className="v" style={{ fontSize: 16 }}>{ms ? (live ? `${live.plan} · ${live.ends_on ? 'gildir til ' + dayLabel(live.ends_on) : 'endurnýjast'}` : 'Engin virk áskrift') : '…'}</div>
         {ms && !live && <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Til að bóka tíma þarf áskrift. Hafðu samband við BOX800 eða keyptu kort í vefverslun Abler.</div>}
+      </div>
+
+      <div className="label" style={{ marginTop: 20 }}>Útlit</div>
+      <div className="chips" role="radiogroup" aria-label="Útlit" style={{ marginTop: 8 }}>
+        {([['dark', 'Dökkt'], ['light', 'Ljóst'], ['system', 'Eins og síminn']] as [ThemePref, string][]).map(([v, l]) => (
+          <button key={v} type="button" role="radio" aria-checked={theme === v} className={'chip' + (theme === v ? ' on' : '')} onClick={() => pickTheme(v)}>{l}</button>
+        ))}
       </div>
 
       {inp('full_name', 'Fullt nafn')}

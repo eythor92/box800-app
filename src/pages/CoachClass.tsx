@@ -68,22 +68,22 @@ export default function CoachClass() {
         </div>
         <h1 className="display" style={{ fontSize: 34, margin: '2px 0 0' }}>{cls.program}: {hhmm(cls.starts_at)}</h1>
         {cls.cancelled && <div className="error" style={{ marginTop: 6 }}>Tímanum hefur verið aflýst</div>}
-        <div className="row" style={{ marginTop: 10, color: '#c3cad1', gap: 12 }}><Icon name="clock" stroke={1.6} />{dayLabel(dayKey(new Date(cls.starts_at)))}, {hhmm(cls.starts_at)}–{hhmm(cls.ends_at)}</div>
+        <div className="row" style={{ marginTop: 10, color: 'var(--text-3)', gap: 12 }}><Icon name="clock" stroke={1.6} />{dayLabel(dayKey(new Date(cls.starts_at)))}, {hhmm(cls.starts_at)}–{hhmm(cls.ends_at)}</div>
         <div className="row" style={{ marginTop: 12, gap: 12, alignItems: 'flex-start' }}>
-          <Icon name="user" stroke={1.6} color="#c3cad1" />
+          <Icon name="user" stroke={1.6} color="var(--text-3)" />
           <div>
             <div className="label">Aðalþjálfari</div>
             <div className="row" style={{ marginTop: 6 }}><Avatar src={cls.coach_avatar} name={cls.coach_name ?? '?'} size={40} ring="var(--accent)" /><span style={{ fontSize: 17 }}>{cls.coach_name ?? 'Enginn'}</span></div>
           </div>
         </div>
-        <div className="row" style={{ marginTop: 12, color: '#c3cad1', gap: 12 }}><Icon name="pin" stroke={1.6} />BOX800 · Eyravegur 57</div>
+        <div className="row" style={{ marginTop: 12, color: 'var(--text-3)', gap: 12 }}><Icon name="pin" stroke={1.6} />BOX800 · Eyravegur 57</div>
 
         <button className="btn btn-outline btn-block" style={{ marginTop: 18, height: 50, fontSize: 17 }} onClick={() => nav(`/thjalfari/aefing?p=${cls.program_id}&d=${dayKey(new Date(cls.starts_at))}`)}>Skoða æfingu</button>
         <button className="btn btn-outline btn-block" style={{ marginTop: 10, height: 50, fontSize: 16 }} onClick={() => { setQ(''); setSheet('add') }}>Bæta við iðkanda</button>
 
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 22 }}>
           <div>
-            <div style={{ fontSize: 20, fontWeight: 700 }}>Iðkendur <span style={{ color: '#c3cad1', fontWeight: 600, marginLeft: 8 }}>{booked.length} | {cls.cap}</span></div>
+            <div style={{ fontSize: 20, fontWeight: 700 }}>Iðkendur <span style={{ color: 'var(--text-3)', fontWeight: 600, marginLeft: 8 }}>{booked.length} | {cls.cap}</span></div>
             <div className="muted">{present} skráð inn</div>
           </div>
           <button className="btn btn-ghost btn-sm" onClick={() => go(async () => { for (const r of booked) if (!r.checked_in) await api.checkIn(cid, r.profile_id, true) }, 'Allir skráðir inn')}>Skrá alla inn</button>
@@ -145,7 +145,7 @@ export default function CoachClass() {
                   ['cal', cls.cancelled ? 'Endurvekja tíma' : 'Aflýsa tíma', () => { setSheet(null); go(() => api.cancelClass(cid, !cls.cancelled), cls.cancelled ? 'Tíminn er aftur virkur' : 'Tíma aflýst – skráðir fá tilkynningu') }],
                 ].map(([ic, label, fn]) => (
                   <button key={label as string} className="row" style={{ width: '100%', minHeight: 58, gap: 16, color: 'var(--accent)', fontSize: 19 }} onClick={fn as () => void}>
-                    <Icon name={ic as string} size={26} color="#c3cad1" stroke={1.6} />{label as string}
+                    <Icon name={ic as string} size={26} color="var(--text-3)" stroke={1.6} />{label as string}
                   </button>
                 ))}
               </>
@@ -181,7 +181,7 @@ export default function CoachClass() {
                     onClick={() => { setSheet(null); go(() => api.setCoach(cid, s.id), `${s.full_name} er nú þjálfari tímans`) }}>
                     <Avatar src={s.avatar_url} name={s.full_name} size={46} ring={s.id === cls.coach_id ? 'var(--accent)' : 'var(--line-2)'} />
                     <span className="grow" style={{ fontSize: 17 }}>{s.full_name}</span>
-                    {s.id === cls.coach_id && <span className="badge" style={{ background: '#c3cad1', color: '#0b0c0e' }}>AÐALÞJÁLFARI</span>}
+                    {s.id === cls.coach_id && <span className="badge" style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}>AÐALÞJÁLFARI</span>}
                   </button>
                 ))}
               </>

@@ -63,7 +63,7 @@ export default function AdminSettings() {
             </div>
             {s.waitlist_on && (
               <>
-                <div style={{ marginTop: 12, color: '#c3cad1' }}>Þegar pláss losnar:</div>
+                <div style={{ marginTop: 12, color: 'var(--text-3)' }}>Þegar pláss losnar:</div>
                 <label className="row" style={{ alignItems: 'flex-start', marginTop: 8, cursor: 'pointer' }}><input type="radio" name="wm" checked={s.waitlist_mode === 'auto'} onChange={() => setS({ ...s, waitlist_mode: 'auto' })} style={{ marginTop: 4, width: 18, height: 18 }} /><span>Fyrsti á biðlista fer <b>sjálfkrafa</b> inn, í réttri röð, þar til <b>{s.cancel_minutes} mín.</b> fyrir tímann. Hann fær tilkynningu.</span></label>
                 <label className="row" style={{ alignItems: 'flex-start', marginTop: 8, cursor: 'pointer' }}><input type="radio" name="wm" checked={s.waitlist_mode === 'all'} onChange={() => setS({ ...s, waitlist_mode: 'all' })} style={{ marginTop: 4, width: 18, height: 18 }} /><span>Allir á biðlista fá tilkynningu og sá fyrsti sem bókar fær plássið.</span></label>
                 <div className="row" style={{ flexWrap: 'wrap', marginTop: 14 }}><span>Hámark á biðlista</span><input className="input" style={box} type="number" min={0} value={s.waitlist_limit} onChange={num('waitlist_limit')} aria-label="Hámark á biðlista" /><span className="muted">0 = ekkert hámark</span></div>
