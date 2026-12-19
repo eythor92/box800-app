@@ -29,6 +29,7 @@ const USERS = [
 ]
 
 export async function demoApi(): Promise<Api> {
+  const demoEmails: (import('./types').MemberEmail & { id: string })[] = []
   // Gagnapakki Postgres (sóttur sem .wasm svo allir hýsingaraðilar þjóni honum)
   const fsBundle = await (await fetch(new URL('demo/pgfs.wasm', document.baseURI))).blob()
   const db = new PGlite({ fsBundle })
@@ -169,6 +170,14 @@ export async function demoApi(): Promise<Api> {
       await write(`update profiles set ${keys.map((k, i) => `${k} = $${i + 2}`).join(', ')} where id = $1`, [id, ...keys.map((k) => (patch as Record<string, unknown>)[k] ?? null)])
     },
     deleteProfile: async (id) => { await write(`delete from profiles where id = $1`, [id]) },
+    // Prófunarútgáfa: enginn póstur fer í raun
+    deactivateMember: async (id, send) => {
+      await write(`update profiles set status = 'inactive' where id = $1`, [id])
+      if (!send) return 'off'
+      demoEmails.unshift({ id, kind: 'ovirkur', to_email: 'prufa@box800.demo', created_at: new Date().toISOString(), ok: true, note: 'Prófunarútgáfa: enginn póstur sendur' })
+      return 'sent'
+    },
+    memberEmails: async (id) => demoEmails.filter((e) => e.id === id),
     membershipsOf: (id) => rows(`select id, plan, to_char(starts_on, 'YYYY-MM-DD') starts_on, to_char(ends_on, 'YYYY-MM-DD') ends_on, status, source, punches, punches_before from memberships where profile_id = $1 order by starts_on desc`, [id]),
     attendanceOf: (id) => rows(`select * from my_attendance($1)`, [id]),
     liftsOf: (id) => rows(`select *, to_char(last_day, 'YYYY-MM-DD') as last_day from my_lifts($1)`, [id]).then(numify),

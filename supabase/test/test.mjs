@@ -306,5 +306,33 @@ ok((await q(`select copies from promos`))[0].copies === 1, 'Samstarf: afritun ta
 ok((await q(`select plan_matches('Mömmuhreysti 4 vikur', 'Konuhreysti 1 mánuður|Mömmuhreysti 4 vikur') x`))[0].x === true, 'Samstarf: fleiri en ein áskrift');
 ok((await q(`select plan_matches('3 mánuðir', 'Konuhreysti 1 mánuður|Mömmuhreysti 4 vikur') x`))[0].x === false, 'Samstarf: önnur áskrift sér ekki');
 
+// Póstur þegar iðkandi er gerður óvirkur (Resend og Vault eru hermd hér)
+await db.exec(`
+  create schema net; create schema vault;
+  create table net._http_response (id bigint primary key, status_code int, content text);
+  create table net.sent (id bigserial primary key, url text, headers jsonb, body jsonb);
+  create function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds int) returns bigint language plpgsql as $f$
+    declare i bigint; begin insert into net.sent (url, headers, body) values (url, headers, body) returning id into i;
+    insert into net._http_response values (i, 200, '{"id":"x"}'); return i; end $f$;
+  create table vault.decrypted_secrets (name text, decrypted_secret text);
+`);
+try { await db.exec(fs.readFileSync(new URL('022_postur_ovirkur.sql', dir), 'utf8').replace(/create extension[^;]*;/, '')); } catch (e) { console.log('VILLA 022:', e.message, e.position); process.exit(1); }
+const kona = (await q(`insert into profiles (full_name, email, gender) values ('Guðrún Jónsdóttir', 'gudrun@test.is', 'kona') returning id`))[0].id;
+await as(members[1]);
+await expectErr(() => q(`select deactivate_member($1::uuid, true)`, [kona]), 'Aðeins eigandi', 'Póstur: iðkandi getur ekki gert annan óvirkan');
+await as(U.eythor);
+ok((await q(`select deactivate_member($1::uuid, true) r`, [kona]))[0].r === 'no_key', 'Póstur: án Resend-lykils → no_key, en samt óvirk');
+ok((await q(`select status from profiles where id = $1`, [kona]))[0].status === 'inactive', 'Póstur: staðan er óvirk');
+await q(`update profiles set status = 'active' where id = $1`, [kona]);
+await q(`insert into vault.decrypted_secrets values ('resend_api_key', 're_test')`);
+ok((await q(`select deactivate_member($1::uuid, true) r`, [kona]))[0].r === 'sent', 'Póstur: sendur þegar lykill er til');
+const sent = (await q(`select * from net.sent order by id desc limit 1`))[0];
+ok(sent.body.to[0] === 'gudrun@test.is' && sent.body.subject.includes('runnið út') && sent.body.text.startsWith('Sæl Guðrún'), 'Póstur: rétt netfang, efni og kveðja („Sæl Guðrún“)');
+ok(sent.body.text.includes('sportabler.com/shop/box800') && sent.body.text.includes('Alda og Eyþór'), 'Póstur: hlekkur og undirskrift');
+ok(sent.headers.Authorization === 'Bearer re_test' && sent.body.from.includes('app@box800.is'), 'Póstur: lykill og sendandi');
+const ml = await q(`select * from member_emails($1::uuid)`, [kona]);
+ok(ml.length === 2 && ml[0].ok === true && ml[1].ok === false, 'Póstur: saga sýnir sendan póst og þann sem fór ekki');
+ok((await q(`select deactivate_member($1::uuid, false) r`, [kona]))[0].r === 'off', 'Póstur: hægt að sleppa pósti');
+
 console.log(fails ? `\n${fails} próf féllu` : '\nÖll próf stóðust');
 process.exit(fails ? 1 : 0);

@@ -73,6 +73,8 @@ export interface WorkoutComponent {
   scaling?: string
   url?: string
 }
+export interface MemberEmail { kind: string; to_email: string; created_at: string; ok: boolean | null; note: string | null }
+
 export interface Workout {
   id?: number
   program_id: number
@@ -232,6 +234,9 @@ export interface Api {
   getProfile(id: string): Promise<Profile>
   updateProfile(id: string, patch: Partial<Profile>): Promise<void>
   deleteProfile(id: string): Promise<void>
+  /** Gera óvirkan og (ef send) senda póst um að kortið sé runnið út */
+  deactivateMember(id: string, send: boolean): Promise<'sent' | 'no_email' | 'no_key' | 'off'>
+  memberEmails(id: string): Promise<MemberEmail[]>
   membershipsOf(id: string): Promise<Membership[]>
   attendanceOf(id: string): Promise<Attendance[]>
   liftsOf(id: string): Promise<LiftSummary[]>

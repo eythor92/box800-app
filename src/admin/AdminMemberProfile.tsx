@@ -4,7 +4,7 @@ import type { Profile, Role } from '../api'
 import { useApp, useData } from '../ctx'
 import { Icon } from '../components/Icon'
 import AvatarUpload from '../components/AvatarUpload'
-import { addDays, cap1, dayKey, dayLabel, dayStart, errMsg, hhmm, relDay, today } from '../util'
+import { addDays, cap1, dayKey, dayLabel, dayStart, errMsg, hhmm, kyn, relDay, today } from '../util'
 import { kg } from '../score'
 import { PLAN_GROUPS, findPlan, planEnd } from '../plans'
 import PtPlanner from './PtPlanner'
@@ -51,6 +51,9 @@ export default function AdminMemberProfile() {
   const [menu, setMenu] = useState(false)
   const [addCls, setAddCls] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
+  const [confirmOff, setConfirmOff] = useState(false)
+  const [sendMail, setSendMail] = useState(true)
+  const { data: mails } = useData((a) => a.memberEmails(id), [id])
   const [nm, setNm] = useState<null | { plan: string; starts_on: string; ends_on: string; other?: boolean; punches?: string }>(null)
   const [busy, setBusy] = useState(false)
   useEffect(() => { if (p) setF({ ...p }) }, [p])
@@ -106,7 +109,7 @@ export default function AdminMemberProfile() {
               <button role="menuitem" onClick={() => setAddCls(true)}>Bæta í tíma</button>
               {p.email && <button role="menuitem" onClick={async () => { try { await api.resetPassword(p.email!); toast('Tölvupóstur til að velja nýtt lykilorð sendur á ' + p.email) } catch (e) { toast(errMsg(e)) } }}>Senda nýtt lykilorð</button>}
               {p.status !== 'suspended' && !isMe && <button role="menuitem" onClick={() => save({ status: 'suspended' }, `${p.full_name} er í bið og getur ekki bókað`)}>Setja í bið</button>}
-              {p.status !== 'inactive' && !isMe && <button role="menuitem" onClick={() => save({ status: 'inactive' }, `${p.full_name} er óvirkur`)}>Gera óvirkan</button>}
+              {p.status !== 'inactive' && !isMe && <button role="menuitem" onClick={() => { setSendMail(!!p.email); setConfirmOff(true) }}>Gera óvirkan</button>}
               {p.status !== 'active' && <button role="menuitem" onClick={() => save({ status: 'active' }, `${p.full_name} er virkur aftur`)}>Virkja</button>}
               {!isMe && <button role="menuitem" style={{ color: 'var(--danger)' }} onClick={() => setConfirmDel(true)}>Eyða</button>}
             </div>
@@ -120,7 +123,11 @@ export default function AdminMemberProfile() {
           {p.role !== 'member' && <span className="mp-role">{ROLE_LABEL[p.role]}</span>}
         </div>
         <div className="mp-facts">
-          <div><span className="label">Staða</span><span className={`badge ${STATUS[p.status ?? 'active'][1]}`}>{STATUS[p.status ?? 'active'][0]}</span></div>
+          <div><span className="label">Staða</span><span className={`badge ${STATUS[p.status ?? 'active'][1]}`}>{STATUS[p.status ?? 'active'][0]}</span>
+            {mails?.[0] && <span className="muted" style={{ display: 'block', fontSize: 12, marginTop: 4 }} title={mails[0].note ?? ''}>
+              {mails[0].ok === false ? '⚠ Póstur fór ekki' : mails[0].ok === null ? 'Póstur í sendingu' : 'Póstur sendur'} {relDay(mails[0].created_at).toLowerCase()}{mails[0].ok === false && mails[0].note ? ` (${mails[0].note})` : ''}
+            </span>}
+          </div>
           <div><span className="label">Aldur</span>{birth ? yearsBetween(birth) + ' ára' : '–'}</div>
           <div><span className="label">Iðkandi í</span>{since ? durationText(since) : '–'}</div>
           <div><span className="label">Farsími</span>{p.phone ? <a href={`tel:${p.phone}`}>{p.phone}</a> : '–'}</div>
@@ -293,6 +300,39 @@ export default function AdminMemberProfile() {
       )}
 
       {addCls && <AddToClass profileId={id} name={p.full_name} onClose={() => setAddCls(false)} />}
+      {confirmOff && (
+        <>
+          <button className="modal-back" aria-label="Loka" onClick={() => setConfirmOff(false)} />
+          <div className="modal" role="dialog" aria-label="Gera óvirkan">
+            <h2 className="display" style={{ margin: 0, fontSize: 28 }}>Gera {p.full_name} {kyn(p.gender, 'óvirka', 'óvirkan', 'óvirka/n')}?</h2>
+            <p className="muted" style={{ marginTop: 6 }}>Viðkomandi getur ekki bókað tíma. Hægt er að virkja aftur hvenær sem er.</p>
+            <label className="row" style={{ gap: 10, marginTop: 14, cursor: p.email ? 'pointer' : undefined, opacity: p.email ? 1 : .5 }}>
+              <input type="checkbox" checked={sendMail && !!p.email} disabled={!p.email} onChange={(e) => setSendMail(e.target.checked)} style={{ width: 18, height: 18 }} />
+              <span style={{ fontWeight: 700 }}>{p.email ? <>Senda póst á {p.email}</> : 'Ekkert netfang skráð, enginn póstur fer'}</span>
+            </label>
+            {sendMail && p.email && (
+              <div className="mail-prev">
+                <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>Efni: Kortið þitt í BOX800 er runnið út</div>
+                <p><b>{p.gender === 'kona' ? 'Sæl' : p.gender === 'karl' ? 'Sæll' : 'Sæl/l'} {(p.full_name || '').trim().split(' ')[0]}</b></p>
+                <p>Kortið þitt í Box800 er runnið út.<br />Við hvetjum þig til þess að endurnýja áskrift þína og vera hluti af samfélaginu okkar 😊<br />Endilega hafðu samband ef þú hefur einhverjar spurningar.</p>
+                <p><span className="link">https://www.sportabler.com/shop/box800</span></p>
+                <p>Kveðja,<br />Alda og Eyþór</p>
+              </div>
+            )}
+            <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+              <button className="btn btn-ghost" onClick={() => setConfirmOff(false)}>Hætta við</button>
+              <button className="btn btn-primary" disabled={busy} onClick={async () => {
+                setBusy(true)
+                try {
+                  const r = await api.deactivateMember(id, sendMail && !!p.email)
+                  toast(r === 'sent' ? `${p.full_name} er ${kyn(p.gender, 'óvirk', 'óvirkur', 'óvirk/ur')} og fékk póst` : r === 'no_key' ? `${p.full_name} er ${kyn(p.gender, 'óvirk', 'óvirkur', 'óvirk/ur')}, en pósturinn fór ekki: Resend-lykil vantar` : r === 'no_email' ? `${p.full_name} er ${kyn(p.gender, 'óvirk', 'óvirkur', 'óvirk/ur')} (ekkert netfang)` : `${p.full_name} er ${kyn(p.gender, 'óvirk', 'óvirkur', 'óvirk/ur')}`)
+                  setConfirmOff(false); refresh()
+                } catch (e) { toast(errMsg(e)) } finally { setBusy(false) }
+              }}>{sendMail && p.email ? 'Gera óvirkan og senda póst' : 'Gera óvirkan'}</button>
+            </div>
+          </div>
+        </>
+      )}
       {confirmDel && (
         <>
           <button className="modal-back" aria-label="Loka" onClick={() => setConfirmDel(false)} />

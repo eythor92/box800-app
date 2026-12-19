@@ -148,6 +148,8 @@ export function supabaseApi(url: string, key: string): Api {
     async getProfile(id) { return must(await sb.from('profiles').select('*').eq('id', id).single()) },
     async updateProfile(id, patch) { must(await sb.from('profiles').update(patch).eq('id', id)) },
     async deleteProfile(id) { must(await sb.from('profiles').delete().eq('id', id)) },
+    deactivateMember: (id, send) => rpc('deactivate_member', { p_profile: id, p_send: send }),
+    memberEmails: (id) => rpc('member_emails', { p_profile: id }),
     async membershipsOf(id) { return must(await sb.from('memberships').select('*').eq('profile_id', id).order('starts_on', { ascending: false })) },
     attendanceOf: (id) => rpc('my_attendance', { p_profile: id }),
     liftsOf: (id) => rpc('my_lifts', { p_profile: id }),
