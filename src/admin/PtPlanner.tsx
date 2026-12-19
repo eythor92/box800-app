@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useData } from '../ctx'
 import { Icon } from '../components/Icon'
+import WeekBoard from './WeekBoard'
 import { DayEditor } from './AdminWorkouts'
 import PtVideos from '../components/PtVideos'
 import { addDays, dayLabel, mondayOf, today } from '../util'
@@ -27,12 +28,12 @@ export default function PtPlanner({ profileId, name }: { profileId: string; name
           </div>
         </div>
       </div>
-      <div className="wk-board" style={{ ['--cols' as string]: n }}>
+      <WeekBoard>
         {Array.from({ length: n }, (_, i) => addDays(week, i)).map((d) => (
           <DayEditor key={profileId + d} prog={0} day={d} compact pt={{ profileId, name }}
             programs={[]} movements={movements ?? []} workouts={workouts ?? []} reloadMov={reloadMov} />
         ))}
-      </div>
+      </WeekBoard>
       <PtVideos profileId={profileId} staff name={name} />
     </section>
   )

@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon'
 import { WorkoutRender } from '../pages/WorkoutView'
 import { addDays, cap1, dayLabel, errMsg, mondayOf, parseLines, today } from '../util'
 import LineEditor from './LineEditor'
+import WeekBoard from './WeekBoard'
 import { newKey } from '../score'
 import WorkoutCalendar from './WorkoutCalendar'
 
@@ -71,11 +72,11 @@ export default function AdminWorkouts() {
       {view === 'day' && prog != null && <DayEditor key={prog + day} prog={prog} day={day} {...ctx} />}
 
       {view === 'builder' && prog != null && (
-        <div className="wk-board" style={{ ['--cols' as string]: days5 ? 5 : 7 }}>
+        <WeekBoard>
           {Array.from({ length: days5 ? 5 : 7 }, (_, i) => addDays(week, i)).map((d) => (
             <DayEditor key={prog + d} prog={prog} day={d} compact {...ctx} />
           ))}
-        </div>
+        </WeekBoard>
       )}
     </>
   )
