@@ -53,7 +53,7 @@ export default function Home() {
   const todayProg = (next && dayKey(new Date(next.starts_at)) === t ? next.program_id : null) ?? programs?.[0]?.id
   const wod = (wods ?? []).find((w) => w.program_id === todayProg && w.status === 'published' && (!w.publish_at || new Date(w.publish_at) <= now))
   const wodName = programs?.find((p) => p.id === todayProg)?.name
-  const wodLines = wod ? wod.components.filter((c) => c.type !== 'header').flatMap((c) => [{ t: c.title ?? '', b: true, h: true }, ...parseLines(c.body).filter((l) => l.t.trim()).map((l) => ({ ...l, h: false }))]).filter((l) => l.t).slice(0, 7) : []
+  const wodLines = wod ? wod.components.filter((c) => c.type !== 'header').flatMap((c) => [{ t: c.title ?? '', b: true, i: false, h: true }, ...parseLines(c.body).filter((l) => l.t.trim()).map((l) => ({ ...l, h: false }))]).filter((l) => l.t).slice(0, 7) : []
 
   const sel = (data ?? []).find((c) => c.id === open)
 
@@ -114,7 +114,7 @@ export default function Home() {
       <div style={{ padding: '0 16px' }}>
         {wod ? (
           <button className="h-wod" onClick={() => nav(`/aefing?p=${todayProg}&d=${t}`)}>
-            {wodLines.map((l, i) => <div key={i} className={l.h ? 'hh' : l.b ? 'b' : ''}>{l.t}</div>)}
+            {wodLines.map((l, i) => <div key={i} className={l.h ? 'hh' : l.b ? 'b' : ''} style={l.i ? { fontStyle: 'italic' } : undefined}>{l.t}</div>)}
             <div className="h-wod-f">Skoða alla æfinguna og skrá skor <Icon name="next" size={16} /></div>
           </button>
         ) : <div className="empty">Æfing dagsins birtist kl. 20:00 kvöldið áður.</div>}

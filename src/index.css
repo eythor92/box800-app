@@ -666,3 +666,11 @@ html:has(.sheet), body:has(.sheet) { overflow: hidden; overscroll-behavior: none
 .cc-ev-n i { font-style: normal; font-weight: 600; color: var(--muted); border-top: 1px solid currentColor; }
 .cc-ev-n.full { color: var(--warn); }
 .cc-ev-coach { color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Ritill þar sem línur sjást feitletraðar/skáletraðar strax */
+.line-ed { min-height: 120px; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; resize: none; }
+.line-ed:focus { border-color: var(--accent); outline: none; }
+.line-ed > div { min-height: 1.55em; }
+.line-ed > div.b { font-weight: 800; }
+.line-ed > div.i { font-style: italic; }
+.line-ed.empty::before { content: attr(data-placeholder); color: var(--muted); pointer-events: none; position: absolute; }
+.line-ed.empty { position: relative; }

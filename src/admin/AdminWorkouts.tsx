@@ -4,6 +4,7 @@ import { useApp, useData } from '../ctx'
 import { Icon } from '../components/Icon'
 import { WorkoutRender } from '../pages/WorkoutView'
 import { addDays, cap1, dayLabel, errMsg, mondayOf, parseLines, today } from '../util'
+import LineEditor from './LineEditor'
 import { newKey } from '../score'
 import WorkoutCalendar from './WorkoutCalendar'
 
@@ -98,7 +99,6 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
   const isOpen = (c: WorkoutComponent, i: number) => openKeys.has(kOf(c, i))
   const toggle = (c: WorkoutComponent, i: number, on: boolean) => setOpenKeys((o) => { const n = new Set(o); if (on) n.add(kOf(c, i)); else n.delete(kOf(c, i)); return n })
   const saved = useMemo(() => (workouts ?? []).find((w) => w.program_id === prog && w.day === day) ?? null, [workouts, prog, day])
-  const taRefs = useRef<Record<number, HTMLTextAreaElement | null>>({})
 
   // Hlaða æfingu í ritil þegar skipt er um dag/námskeið (ekki yfirskrifa óvistaðar breytingar)
   // (líka ef æfingin breytist annars staðar, t.d. „Endurnýta“ úr deginum á undan, nema hér séu óvistaðar breytingar)
@@ -117,20 +117,6 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
   const set = (fn: (w: Workout) => void) => { const n = structuredClone(w); fn(n); setDraft(n); setDirty(true) }
   const setC = (i: number, patch: Partial<WorkoutComponent>) => set((n) => { n.components[i] = { ...n.components[i], ...patch } })
   const add = (c: WorkoutComponent) => { const key = newKey(); set((n) => { n.components.push({ ...c, key }) }); setOpenKeys((o) => new Set(o).add(key)); setChooser(false); setLibQ('') }
-
-  function toggleBold(i: number) {
-    const el = taRefs.current[i], body = w.components[i].body ?? ''
-    const a = el?.selectionStart ?? body.length, b = el?.selectionEnd ?? body.length
-    const lines = body.split('\n'); let pos = 0; const idx: number[] = []
-    lines.forEach((ln, n) => { const end = pos + ln.length; if (end >= a && pos <= b) idx.push(n); pos = end + 1 })
-    const real = idx.filter((n) => lines[n].trim())
-    if (!real.length) return
-    const isB = (t: string) => { const s = t.trim(); return s.length > 1 && s.startsWith('*') && s.endsWith('*') }
-    const all = real.every((n) => isB(lines[n]))
-    real.forEach((n) => { const t = lines[n].trim(); lines[n] = all ? t.slice(1, -1) : isB(t) ? t : `*${t}*` })
-    setC(i, { body: lines.join('\n') })
-    setTimeout(() => { el?.focus(); el?.setSelectionRange(a, a) }, 0)
-  }
 
   async function save(status: Workout['status']) {
     if (prog == null) return
@@ -206,13 +192,8 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
                       <label className="field" style={{ width: 90 }}><span>Forskeyti</span><input className="input" value={c.prefix ?? ''} onChange={(e) => setC(i, { prefix: e.target.value })} placeholder="A" style={{ textAlign: 'center' }} /></label>
                       <label className="field grow" style={{ minWidth: 200 }}><span>Titill (valfrjálst)</span><input className="input" value={c.title ?? ''} onChange={(e) => setC(i, { title: e.target.value })} placeholder="T.d. Mánudagur" style={{ color: 'var(--accent)', fontWeight: 700 }} /></label>
                     </div>}
-                    <div className="row" style={{ justifyContent: 'space-between', marginTop: 12, marginBottom: 6 }}>
-                      <label className="label" htmlFor={`ta${i}`}>Leiðbeiningar</label>
-                      <button className="btn btn-ghost btn-sm" style={{ width: 40, fontWeight: 900, fontSize: 17 }} title="Feitletra línu (Ctrl+B)" aria-label="Feitletra línu (Ctrl+B)" onMouseDown={(e) => e.preventDefault()} onClick={() => toggleBold(i)}>B</button>
-                    </div>
-                    <textarea id={`ta${i}`} ref={(el) => { taRefs.current[i] = el }} className="textarea" rows={Math.max(4, (c.body ?? '').split('\n').length + 1)} value={c.body ?? ''}
-                      onChange={(e) => setC(i, { body: e.target.value })} onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleBold(i) } }}
-                      placeholder="Ein lína í einu. Settu bendilinn í línu og ýttu á B til að feitletra." />
+                    <LineEditor id={`ta${i}`} label="Leiðbeiningar" value={c.body ?? ''} onChange={(v) => setC(i, { body: v })}
+                      placeholder="Ein lína í einu. Settu bendilinn í línu og ýttu á B til að feitletra eða I til að skáletra." />
                     <label className="field" style={{ marginTop: 12 }}><span>Athugasemd til iðkenda (einu sinni)</span>
                       <textarea className="textarea" rows={2} value={c.comment ?? ''} onChange={(e) => setC(i, { comment: e.target.value })} placeholder="T.d. Veljið þyngd sem þið ráðið við í öllum umferðum" />
                     </label>
@@ -349,7 +330,7 @@ function CompPreview({ c, onOpen }: { c: WorkoutComponent; onOpen: () => void })
     <div style={{ marginTop: 6 }}>
       <button type="button" onClick={onOpen} title="Smelltu til að breyta" style={{ color: 'var(--accent)', fontWeight: 800, fontSize: c.type === 'header' ? 22 : 19, textAlign: 'left', textDecoration: 'underline', textDecorationColor: 'var(--accent-line)', textUnderlineOffset: 4, padding: '4px 0' }}>{title}</button>
       {sub && <div style={{ fontStyle: 'italic', color: 'var(--text-2)', marginTop: 2 }}>{sub}</div>}
-      {c.type !== 'header' && parseLines(c.body).filter((l) => l.t.trim() || l.b).map((l, j) => <div key={j} style={{ fontWeight: l.b ? 800 : 400, marginTop: 2 }}>{l.t}</div>)}
+      {c.type !== 'header' && parseLines(c.body).filter((l) => l.t.trim() || l.b).map((l, j) => <div key={j} style={{ fontWeight: l.b ? 800 : 400, fontStyle: l.i ? 'italic' : undefined, marginTop: 2 }}>{l.t}</div>)}
       {c.comment && <div className="muted" style={{ fontStyle: 'italic', marginTop: 8, fontSize: 14 }}>{c.comment}</div>}
       {(c.type === 'video' || c.type === 'image') && c.url && <div className="muted ellipsis" style={{ fontSize: 13, marginTop: 4 }}>{c.url}</div>}
     </div>

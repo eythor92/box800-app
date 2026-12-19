@@ -59,9 +59,19 @@ export function kyn(g: string | null | undefined, kvk: string, kk: string, hlut?
 export function errMsg(e: unknown): string { return e instanceof Error ? e.message : String(e) }
 
 /** *Feitletrað* → { text, bold } */
-export function parseLines(body = ''): { t: string; b: boolean }[] {
-  return body.split('\n').map((x) => {
-    const s = x.trim(); const b = s.length > 1 && s.startsWith('*') && s.endsWith('*')
-    return { t: b ? s.slice(1, -1) : x, b }
-  })
+/** Ein lína: *feitletrað*, _skáletrað_, *_bæði_* */
+export function lineMarks(x: string): { t: string; b: boolean; i: boolean } {
+  let s = x.trim(), b = false, i = false
+  for (let k = 0; k < 2; k++) {
+    if (!b && s.length > 1 && s.startsWith('*') && s.endsWith('*')) { b = true; s = s.slice(1, -1).trim() }
+    else if (!i && s.length > 1 && s.startsWith('_') && s.endsWith('_')) { i = true; s = s.slice(1, -1).trim() }
+  }
+  return { t: b || i ? s : x, b, i }
+}
+export function withMarks(t: string, b: boolean, i: boolean): string {
+  const s = t.trim(); if (!s) return t
+  return (b ? '*' : '') + (i ? '_' : '') + s + (i ? '_' : '') + (b ? '*' : '')
+}
+export function parseLines(body = ''): { t: string; b: boolean; i: boolean }[] {
+  return body.split('\n').map(lineMarks)
 }

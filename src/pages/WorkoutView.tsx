@@ -32,7 +32,7 @@ export function WorkoutRender({ w, ctx }: { w: Workout; ctx?: ScoreCtx }) {
             )}
             <div className="b">
               {c.type === 'video' && c.url && <a href={c.url} target="_blank" rel="noreferrer">▶ Horfa á myndband</a>}
-              {(c.type === 'metcon' || c.type === 'lift') && parseLines(c.body).map((l, j) => <div key={j} style={{ fontWeight: l.b ? 700 : 400, minHeight: 6 }}>{l.t}</div>)}
+              {(c.type === 'metcon' || c.type === 'lift') && parseLines(c.body).map((l, j) => <div key={j} style={{ fontWeight: l.b ? 700 : 400, fontStyle: l.i ? 'italic' : undefined, minHeight: 6 }}>{l.t}</div>)}
               {c.comment && <div style={{ marginTop: 8, color: 'var(--text-3)', fontStyle: 'italic' }}>{c.comment}</div>}
               {sc && !ctx && <div className="score">Skráðu: {sc}{sc === 'Tími' && (c.rounds ?? 1) > 1 ? ` fyrir ${c.rounds} umferðir` : ''}{c.scaling && c.scaling !== 'Engin' ? ' · ' + c.scaling : ''}</div>}
             </div>

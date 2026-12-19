@@ -89,7 +89,7 @@ export function BigWorkout({ w, title, scale = 1, columns = 1 }: { w: Workout; t
             <div key={i} className="bigw-part">
               {head && <div className="bigw-h">{head}</div>}
               {parseLines(c.body).map((l, j) => l.t.trim()
-                ? <div key={j} className={l.b ? 'b' : ''}>{l.t}</div>
+                ? <div key={j} className={l.b ? 'b' : ''} style={l.i ? { fontStyle: 'italic' } : undefined}>{l.t}</div>
                 : <div key={j} style={{ height: '.4em' }} />)}
               {c.comment && <div className="bigw-note">{c.comment}</div>}
             </div>

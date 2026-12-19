@@ -56,7 +56,7 @@ export default function Leaderboard() {
             <h1 className="display" style={{ fontSize: 34, margin: 0 }}>{cur.c.title || compTitle(cur.c)}</h1>
             {cur.c.type === 'lift' && cur.c.sets && <div className="muted" style={{ fontSize: 17 }}>{cur.c.sets} x {cur.c.reps}</div>}
             <div style={{ marginTop: 8, color: 'var(--text-2)' }}>
-              {(more ? lines : lines.slice(0, 3)).map((l, j) => <div key={j} style={{ fontWeight: l.b ? 700 : 400 }}>{l.t}</div>)}
+              {(more ? lines : lines.slice(0, 3)).map((l, j) => <div key={j} style={{ fontWeight: l.b ? 700 : 400, fontStyle: l.i ? 'italic' : undefined }}>{l.t}</div>)}
               {lines.length > 3 && <button style={{ color: 'var(--accent)', fontWeight: 700, marginTop: 4 }} onClick={() => setMore(!more)}>{more ? 'minna' : 'meira'}</button>}
             </div>
             {w?.id && <button className="btn btn-outline btn-sm" style={{ marginTop: 12 }} onClick={() => setLog({ c: cur.c, i: cur.i, r: mine })}>{mine ? 'Breyta mínu skori' : '+ Skrá mitt skor'}</button>}
