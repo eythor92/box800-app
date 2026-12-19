@@ -1,12 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp, useData } from '../ctx'
 import { Icon } from '../components/Icon'
-import { addDays, cap1, dayKey, dayLabel, dayStart, errMsg, hhmm, today, weekdayIdx, DAYS_SHORT } from '../util'
+import ClassCalendar from './ClassCalendar'
+import { addDays, mondayOf, cap1, dayKey, dayLabel, dayStart, errMsg, hhmm, today, weekdayIdx, DAYS_SHORT } from '../util'
 
 export default function AdminClasses() {
   const { api, toast, refresh } = useApp()
   const [day, setDay] = useState(today())
+  const [view, setView] = useState<'week' | 'day'>(() => { try { return sessionStorage.getItem('box800-cls-view') === 'day' ? 'day' : 'week' } catch { return 'week' } })
+  const [showCancelled, setShowCancelled] = useState(false)
+  useEffect(() => { try { sessionStorage.setItem('box800-cls-view', view) } catch { /* ekkert */ } }, [view])
+  const week = mondayOf(day)
+  const { data: weekData } = useData((a) => view === 'week' ? a.classList(dayStart(week), dayStart(addDays(week, 7))) : Promise.resolve(null), [week, view])
   const [scope, setScope] = useState<Record<number, 'one' | 'all'>>({})
   const { data, error } = useData((a) => a.classList(dayStart(day), dayStart(addDays(day, 1))), [day])
   const { data: programs } = useData((a) => a.programs())
@@ -38,20 +44,35 @@ export default function AdminClasses() {
     <>
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <h1>Tímar og fjöldi</h1>
+          <h1>Tímar</h1>
           <div className="muted" style={{ fontSize: 14 }}>Breyttu hámarksfjölda hvenær sem er, fyrir hvern tíma. Ef plássum fjölgar fer fólk sjálfkrafa inn af biðlista.</div>
         </div>
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
         <button className="btn btn-primary" onClick={() => programs?.length && setNc({ program_id: programs[0].id, day, time: '12:00', mins: 60, cap: '', coach_id: '', title: '' })}>+ Bæta við tíma</button>
         <div className="row" style={{ gap: 4, background: 'var(--card-2)', border: '1px solid var(--line)', borderRadius: 3, padding: 4 }}>
-          <button className="icon-btn" aria-label="Fyrri dagur" onClick={() => setDay(addDays(day, -1))}><Icon name="back" /></button>
-          <div style={{ minWidth: 210, textAlign: 'center', fontWeight: 700 }}>{cap1(dayLabel(day, true))}</div>
-          <button className="icon-btn" aria-label="Næsti dagur" onClick={() => setDay(addDays(day, 1))}><Icon name="next" /></button>
+          {([['day', 'Dagur'], ['week', 'Vika']] as const).map(([v, l]) => <button key={v} className={`chip${view === v ? ' on' : ''}`} style={{ minHeight: 36 }} onClick={() => setView(v)}>{l}</button>)}
+        </div>
+        <button className="btn btn-ghost btn-sm" style={{ height: 46 }} onClick={() => setDay(today())}>Í dag</button>
+        <div className="row" style={{ gap: 4, background: 'var(--card-2)', border: '1px solid var(--line)', borderRadius: 3, padding: 4 }}>
+          <button className="icon-btn" aria-label="Fyrr" onClick={() => setDay(addDays(day, view === 'week' ? -7 : -1))}><Icon name="back" /></button>
+          <div style={{ minWidth: 210, textAlign: 'center', fontWeight: 700 }}>{view === 'week' ? `${dayLabel(week)} – ${dayLabel(addDays(week, 6))}` : cap1(dayLabel(day, true))}</div>
+          <button className="icon-btn" aria-label="Seinna" onClick={() => setDay(addDays(day, view === 'week' ? 7 : 1))}><Icon name="next" /></button>
         </div>
         </div>
       </div>
       {error && <div className="error" style={{ marginTop: 16 }}>{error}</div>}
 
+      {view === 'week' && (
+        <>
+          <label className="row" style={{ gap: 8, marginTop: 16, justifyContent: 'flex-end', fontSize: 13, fontWeight: 700, color: 'var(--muted)', cursor: 'pointer' }}>
+            <input type="checkbox" checked={showCancelled} onChange={(e) => setShowCancelled(e.target.checked)} />Sýna aflýsta tíma
+          </label>
+          {!weekData ? <div className="spinner" /> : <ClassCalendar week={week} classes={weekData} showCancelled={showCancelled} onDay={(d) => { setDay(d); setView('day') }} />}
+          <div className="muted" style={{ fontSize: 13, marginTop: 8 }}>Ýttu á tíma til að sjá hverjir eru skráðir. Ýttu á dag til að breyta fjölda og þjálfara.</div>
+        </>
+      )}
+
+      {view === 'day' && <>
       <div className="a-table" style={{ marginTop: 22 }}>
         <div style={{ minWidth: 980 }}>
           <div className="thead" style={{ gridTemplateColumns: cols }}>
@@ -87,6 +108,8 @@ export default function AdminClasses() {
         </div>
       </div>
       {list.some((c) => c.booked > c.cap) && <div className="muted" style={{ marginTop: 8, fontSize: 13, color: 'var(--warn)' }}>Fleiri skráðir en hámark í sumum tímum. Enginn er afskráður sjálfkrafa, en enginn nýr kemst inn fyrr en losnar.</div>}
+
+      </>}
 
       <section className="a-card" style={{ marginTop: 26 }}>
         <h2 className="display" style={{ margin: 0, fontSize: 24 }}>Sjálfgefinn hámarksfjöldi</h2>

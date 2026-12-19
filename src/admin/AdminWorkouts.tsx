@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon'
 import { WorkoutRender } from '../pages/WorkoutView'
 import { addDays, cap1, dayLabel, errMsg, mondayOf, parseLines, today } from '../util'
 import { newKey } from '../score'
+import WorkoutCalendar from './WorkoutCalendar'
 
 const SCORING = ['Hak (lokið)', 'Tími', 'Umferðir + endurtekningar', 'Endurtekningar', 'Þyngd (kg)', 'Kaloríur', 'Vegalengd (m)', 'Engin skráning']
 const SCALING = ['Engin', 'Scaled / Rx', 'Scaled / Rx / Rx+']
@@ -15,7 +16,7 @@ const MODES: [Workout['publish_mode'], string][] = [['evening_before', 'Kvöldi�
 export default function AdminWorkouts() {
   const [day, setDay] = useState(today())
   const [pid, setPid] = useState<number | null>(null)
-  const [view, setView] = useState<'day' | 'week' | 'builder'>('day')
+  const [view, setView] = useState<'day' | 'week' | 'builder'>(() => { try { return (sessionStorage.getItem('box800-wk-view') as 'day' | 'week' | 'builder') || 'week' } catch { return 'week' } })
   const [days5, setDays5] = useState(true)
   const week = mondayOf(day)
   const { data: programs } = useData((a) => a.programs())
@@ -24,6 +25,7 @@ export default function AdminWorkouts() {
   const prog = pid ?? programs?.[0]?.id ?? null
   const ctx = { programs: programs ?? [], movements: movements ?? [], workouts: workouts ?? [], reloadMov }
   const step = view === 'day' ? 1 : 7
+  useEffect(() => { try { sessionStorage.setItem('box800-wk-view', view) } catch { /* ekkert */ } }, [view])
 
   return (
     <>
@@ -35,13 +37,13 @@ export default function AdminWorkouts() {
       </div>
 
       <div className="row" style={{ gap: 26, marginTop: 22, borderBottom: '1px solid var(--line)' }}>
-        {([['day', 'DAGUR'], ['builder', 'VIKURITILL'], ['week', 'YFIRLIT']] as const).map(([v, l]) => (
+        {([['week', 'VIKA'], ['day', 'DAGUR'], ['builder', 'VIKURITILL']] as const).map(([v, l]) => (
           <button key={v} onClick={() => setView(v)} style={{ minHeight: 44, fontWeight: 700, letterSpacing: .8, fontSize: 14, color: view === v ? 'var(--hi)' : 'var(--muted)', borderBottom: `3px solid ${view === v ? 'var(--accent)' : 'transparent'}` }}>{l}</button>
         ))}
       </div>
 
-      <div className="row" style={{ flexWrap: 'wrap', gap: 12, marginTop: 18, justifyContent: 'space-between' }}>
-        <div className="chips" style={{ flexWrap: 'wrap', flex: '1 1 420px' }}>
+      <div className="row" style={{ flexWrap: 'wrap', gap: 12, marginTop: 18, justifyContent: 'flex-end' }}>
+        <div className="chips" style={{ flexWrap: 'wrap', flex: '1 1 420px', display: view === 'week' ? 'none' : undefined }}>
           {(programs ?? []).map((x) => (
             <button key={x.id} className={`chip${x.id === prog ? ' on' : ''}`} onClick={() => setPid(x.id)}><span className="dot" style={{ background: x.color }} />{x.name}</button>
           ))}
@@ -61,27 +63,8 @@ export default function AdminWorkouts() {
       </div>
 
       {view === 'week' && (
-        <div className="a-table" style={{ marginTop: 20 }}>
-          <div style={{ minWidth: 900 }}>
-            <div className="thead" style={{ gridTemplateColumns: '160px repeat(7, minmax(0,1fr))' }}>
-              <div>NÁMSKEIÐ</div>{Array.from({ length: 7 }, (_, i) => <div key={i} style={{ color: addDays(week, i) === today() ? 'var(--accent)' : undefined }}>{dayLabel(addDays(week, i)).toUpperCase()}</div>)}
-            </div>
-            {(programs ?? []).map((x) => (
-              <div key={x.id} className="tr" style={{ gridTemplateColumns: '160px repeat(7, minmax(0,1fr))' }}>
-                <div className="row" style={{ fontWeight: 600, fontSize: 14 }}><span className="dot" style={{ background: x.color }} />{x.name}</div>
-                {Array.from({ length: 7 }, (_, i) => {
-                  const d = addDays(week, i), ww = (workouts ?? []).find((z) => z.program_id === x.id && z.day === d)
-                  return (
-                    <button key={i} onClick={() => { setPid(x.id); setDay(d); setView('builder') }} style={{ minHeight: 56, padding: 6, borderRadius: 3, background: ww ? 'var(--card)' : 'transparent', fontSize: 13 }}>
-                      <div style={{ fontWeight: 600, color: ww ? 'var(--text)' : 'var(--accent)' }} className="ellipsis">{ww ? ww.components[0]?.title || 'Æfing' : '+ Skrifa'}</div>
-                      {ww && <div style={{ fontSize: 11, fontWeight: 800, color: ww.status === 'published' ? 'var(--ok)' : 'var(--muted)' }}>{ww.status === 'published' ? 'BIRT' : 'DRÖG'}</div>}
-                    </button>
-                  )
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
+        <WorkoutCalendar week={week} programs={programs ?? []} workouts={workouts ?? []}
+          onEdit={(p, d) => { setPid(p); setDay(d); setView('day'); window.scrollTo(0, 0) }} />
       )}
 
       {view === 'day' && prog != null && <DayEditor key={prog + day} prog={prog} day={day} {...ctx} />}
