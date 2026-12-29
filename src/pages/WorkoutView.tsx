@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import type { Result, Workout, WorkoutComponent } from '../api'
 import { useData } from '../ctx'
 import { useNavigate } from 'react-router-dom'
+import ProgPicker from '../components/ProgPicker'
 import ScoreSheet from '../components/ScoreSheet'
 import { compKey, compTitle, fmtResult, kindOf } from '../score'
 import { Icon } from '../components/Icon'
@@ -72,12 +73,8 @@ export default function WorkoutView({ coach = false }: { coach?: boolean }) {
 
   return (
     <>
-      <div style={{ background: 'var(--card-2)', borderBottom: '1px solid var(--line)', padding: '12px 0 0' }}>
-        <div className="chips" style={{ padding: '0 16px' }}>
-          {(programs ?? []).map((x) => (
-            <button key={x.id} className={`chip${x.id === pid ? ' on' : ''}`} onClick={() => setProg(x.id)} aria-pressed={x.id === pid}>{x.name}</button>
-          ))}
-        </div>
+      <div className="tt-top">
+        <ProgPicker value={pid} options={programs ?? []} onChange={setProg} onWeek={(n) => setDay(addDays(day, 7 * n))} />
         <DayBar week={week} day={day} setDay={setDay} />
       </div>
       <div style={{ padding: '20px 16px 0' }}>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ClassRow } from '../api'
 import { useData } from '../ctx'
 import { Avatar, Icon } from '../components/Icon'
+import ProgPicker from '../components/ProgPicker'
 import ClassSheet, { classState } from '../components/ClassSheet'
 import { addDays, dayKey, dayStart, DAYS_SHORT, minutesBetween, mondayOf, parseDay, shortTime, today } from '../util'
 import { useSwipeDays } from '../swipe'
@@ -49,20 +50,14 @@ export default function Schedule() {
   const programs = useMemo(() => {
     const m = new Map<number, string>(); (data ?? []).forEach((c) => m.set(c.program_id, c.program)); return [...m]
   }, [data])
+  const colors = useMemo(() => new Map((data ?? []).map((c) => [c.program_id, c.color])), [data])
   const sel = (data ?? []).find((c) => c.id === open)
 
   return (
     <>
       <div className="tt-top">
-        <div className="row" style={{ justifyContent: 'space-between', padding: '10px 10px 0' }}>
-          <button className="icon-btn" aria-label="Fyrri vika" onClick={() => setDay(addDays(week, -7))}><Icon name="back" /></button>
-          <select className="select" style={{ width: 'auto', border: 0, background: 'transparent', color: 'var(--accent)', fontWeight: 700, textAlign: 'center' }}
-            value={prog ?? ''} onChange={(e) => setProg(e.target.value ? Number(e.target.value) : null)} aria-label="Námskeið">
-            <option value="">Allir tímar</option>
-            {programs.map(([id, n]) => <option key={id} value={id}>{n}</option>)}
-          </select>
-          <button className="icon-btn" aria-label="Næsta vika" onClick={() => setDay(addDays(week, 7))}><Icon name="next" /></button>
-        </div>
+        <ProgPicker value={prog} all="Allir tímar" options={programs.map(([id, name]) => ({ id, name, color: colors.get(id) }))} onChange={setProg}
+          onWeek={(n) => setDay(addDays(week, 7 * n))} />
         <DayBar week={week} day={day} setDay={setDay} />
       </div>
       {error && <div className="error" style={{ margin: 16 }}>{error}</div>}
