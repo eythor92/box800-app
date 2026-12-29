@@ -666,14 +666,19 @@ html:has(.sheet), body:has(.sheet) { overflow: hidden; overscroll-behavior: none
 .cc-ev-n i { font-style: normal; font-weight: 600; color: var(--muted); border-top: 1px solid currentColor; }
 .cc-ev-n.full { color: var(--warn); }
 .cc-ev-coach { color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Ritill þar sem línur sjást feitletraðar/skáletraðar strax */
-.line-ed { min-height: 120px; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; resize: none; }
-.line-ed:focus { border-color: var(--accent); outline: none; }
-.line-ed > div { min-height: 1.55em; }
-.line-ed > div.b { font-weight: 800; }
-.line-ed > div.i { font-style: italic; }
-.line-ed.empty::before { content: attr(data-placeholder); color: var(--muted); pointer-events: none; position: absolute; }
-.line-ed.empty { position: relative; }
+/* Ritill þar sem línur sjást feitletraðar/skáletraðar strax. Textareiturinn er ofan á, textinn teiknaður undir.
+   Feitletrun er teiknuð með útlínu en ekki breiðara letri, svo stafirnir standist á við bendilinn. */
+.le { position: relative; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--input-bg); }
+.le:focus-within { border-color: var(--accent); }
+.le-view, .le-in { box-sizing: border-box; width: 100%; margin: 0; border: 0; padding: 12px; font-family: inherit; font-size: 16px; font-weight: 400; line-height: 25px; letter-spacing: 0; text-align: left; text-indent: 0; tab-size: 4; font-kerning: normal; font-synthesis: style;
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; -webkit-text-size-adjust: 100%; }
+.le-view { min-height: 124px; padding-bottom: 37px; pointer-events: none; }
+.le-view .b { -webkit-text-stroke: .75px currentColor; color: var(--hi); }
+.le-view .i { font-style: italic; }
+.le-ph { color: var(--muted); }
+.le-in { position: absolute; inset: 0; height: 100%; resize: none; overflow: hidden; background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--hi); border-radius: inherit; outline: none; -webkit-appearance: none; appearance: none; }
+.le-in::selection { background: rgba(120,160,255,.35); }
+.btn.le-on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 /* Vikuritill: draga brún dags til að breikka */
 .wk-cell { position: relative; min-width: 0; }
 .wk-cell > .wk-col { height: 100%; }
