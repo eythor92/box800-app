@@ -334,5 +334,15 @@ const ml = await q(`select * from member_emails($1::uuid)`, [kona]);
 ok(ml.length === 2 && ml[0].ok === true && ml[1].ok === false, 'Póstur: saga sýnir sendan póst og þann sem fór ekki');
 ok((await q(`select deactivate_member($1::uuid, false) r`, [kona]))[0].r === 'off', 'Póstur: hægt að sleppa pósti');
 
+// Þjálfari tekinn af tíma
+await db.exec(fs.readFileSync(new URL('023_taka_thjalfara_ut.sql', dir), 'utf8'));
+await as(U.eythor);
+const tc = (await q(`select id from classes order by id limit 1`))[0].id;
+const ey = (await q(`select id from profiles where auth_id = $1`, [U.eythor]))[0].id;
+await q(`select set_class_coach($1, $2::uuid)`, [tc, ey]);
+ok((await q(`select coach_id from classes where id = $1`, [tc]))[0].coach_id === ey, 'Þjálfari: settur á tíma');
+await q(`select set_class_coach($1, null)`, [tc]);
+ok((await q(`select coach_id from classes where id = $1`, [tc]))[0].coach_id === null, 'Þjálfari: tekinn af tíma aftur');
+
 console.log(fails ? `\n${fails} próf féllu` : '\nÖll próf stóðust');
 process.exit(fails ? 1 : 0);

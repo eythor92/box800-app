@@ -182,7 +182,7 @@ export interface Api {
   roster(classId: number): Promise<RosterRow[]>
   setCap(classId: number, cap: number, scope: 'one' | 'all'): Promise<number>
   cancelClass(classId: number, cancel: boolean, reason?: string): Promise<void>
-  setCoach(classId: number, coachId: string): Promise<void>
+  setCoach(classId: number, coachId: string | null): Promise<void>
   checkIn(classId: number, profileId: string, on: boolean): Promise<void>
   attendees(classId: number): Promise<{ profile_id: string; full_name: string; avatar_url: string | null; checked_in: boolean; is_me: boolean }[]>
   waitlist(classId: number): Promise<{ profile_id: string; full_name: string; avatar_url: string | null; pos: number; is_me: boolean }[]>

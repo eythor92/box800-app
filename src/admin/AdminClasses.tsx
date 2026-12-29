@@ -163,7 +163,7 @@ export default function AdminClasses() {
             e.preventDefault()
             try {
               if (ec.title.trim() !== ec.oldTitle) await api.renameClass(ec.id, ec.title.trim() || null)
-              if (ec.coach_id && ec.coach_id !== ec.oldCoach) await api.setCoach(ec.id, ec.coach_id)
+              if (ec.coach_id !== ec.oldCoach) await api.setCoach(ec.id, ec.coach_id || null)
               if (ec.cap !== ec.oldCap && ec.cap > 0) await api.setCap(ec.id, ec.cap, 'one')
               toast('Tími uppfærður'); setEc(null); refresh()
             } catch (er) { toast(errMsg(er)) }
@@ -173,7 +173,7 @@ export default function AdminClasses() {
             <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Autt = nafn námskeiðsins ({ec.base}).</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 12, marginTop: 14 }}>
               <label className="field"><span>Þjálfari</span>
-                <select className="select" value={ec.coach_id} onChange={(e) => setEc({ ...ec, coach_id: e.target.value })}><option value="" disabled>Veldu þjálfara</option>{(staff ?? []).map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}</select>
+                <select className="select" value={ec.coach_id} onChange={(e) => setEc({ ...ec, coach_id: e.target.value })}><option value="">Enginn þjálfari (ekki ákveðið)</option>{(staff ?? []).map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}</select>
               </label>
               <label className="field"><span>Hámark</span><input className="input" type="number" min={1} value={ec.cap} onChange={(e) => setEc({ ...ec, cap: Number(e.target.value) })} /></label>
             </div>

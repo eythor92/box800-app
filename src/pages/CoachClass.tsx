@@ -176,9 +176,15 @@ export default function CoachClass() {
                   <button className="btn" style={{ color: 'var(--accent)', padding: 0 }} onClick={() => setSheet('menu')}>Til baka</button>
                   <div style={{ fontSize: 20, fontWeight: 700 }}>Þjálfari</div><span style={{ width: 70 }} />
                 </div>
+                <button className="row" style={{ width: '100%', padding: '12px 0', borderBottom: '1px solid var(--line)', gap: 14 }}
+                  onClick={() => { setSheet(null); if (cls.coach_id) go(() => api.setCoach(cid, null), 'Þjálfari tekinn af tímanum') }}>
+                  <span style={{ width: 46, height: 46, borderRadius: 99, display: 'grid', placeItems: 'center', border: `2px solid ${!cls.coach_id ? 'var(--accent)' : 'var(--line-2)'}`, fontWeight: 800, color: 'var(--muted)', flexShrink: 0 }}>?</span>
+                  <span className="grow" style={{ fontSize: 17, textAlign: 'left' }}>Enginn þjálfari <span className="muted" style={{ fontSize: 14 }}>(ekki ákveðið)</span></span>
+                  {!cls.coach_id && <span className="badge" style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}>VALIÐ</span>}
+                </button>
                 {(staff ?? []).map((s) => (
                   <button key={s.id} className="row" style={{ width: '100%', padding: '12px 0', borderBottom: '1px solid var(--line)', gap: 14 }}
-                    onClick={() => { setSheet(null); go(() => api.setCoach(cid, s.id), `${s.full_name} er nú þjálfari tímans`) }}>
+                    onClick={() => { setSheet(null); if (s.id !== cls.coach_id) go(() => api.setCoach(cid, s.id), `${s.full_name} er nú þjálfari tímans`) }}>
                     <Avatar src={s.avatar_url} name={s.full_name} size={46} ring={s.id === cls.coach_id ? 'var(--accent)' : 'var(--line-2)'} />
                     <span className="grow" style={{ fontSize: 17 }}>{s.full_name}</span>
                     {s.id === cls.coach_id && <span className="badge" style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}>AÐALÞJÁLFARI</span>}
