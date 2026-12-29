@@ -32,14 +32,9 @@ export default function Home() {
   const bookedDays = new Set((data ?? []).filter((c) => c.my_status === 'booked').map((c) => dayKey(new Date(c.starts_at))))
   const attendedDays = new Set((att ?? []).map((a) => dayKey(new Date(a.starts_at))))
 
-  // Vikuröð: vikur í röð með mætingu
-  const streak = useMemo(() => {
-    const weeks = new Set((att ?? []).map((a) => mondayOf(dayKey(new Date(a.starts_at)))))
-    let n = 0, w = mondayOf(t)
-    if (!weeks.has(w)) w = addDays(w, -7)
-    while (weeks.has(w)) { n++; w = addDays(w, -7) }
-    return n
-  }, [att, t])
+  // Æfingar á árinu: telur frá 1. janúar og byrjar á núlli um hver áramót
+  const year = t.slice(0, 4)
+  const inYear = (att ?? []).filter((a) => dayKey(new Date(a.starts_at)).startsWith(year)).length
 
   // Tölur
   const total = att?.length ?? 0
@@ -60,11 +55,11 @@ export default function Home() {
   return (
     <div className="h-page">
       <div className="h-col">
-      {/* Vikuröð */}
+      {/* Æfingar á árinu og vikan */}
       <section className="h-streak">
         <div className="h-streak-top">
-          <div><b>{streak}</b><span>{streak % 10 === 1 && streak % 100 !== 11 ? 'vika' : 'vikur'} í röð</span></div>
-          <Icon name="flame" size={40} color={streak ? 'var(--warn)' : 'var(--muted)'} />
+          <div><b>{inYear}</b><span>{inYear % 10 === 1 && inYear % 100 !== 11 ? 'æfing' : 'æfingar'} á árinu</span></div>
+          <Icon name="flame" size={40} color={inYear ? 'var(--warn)' : 'var(--muted)'} />
         </div>
           <div className="h-week">
             {DAYS_SHORT.map((d, i) => {
