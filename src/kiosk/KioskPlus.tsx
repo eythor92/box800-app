@@ -101,7 +101,7 @@ export default function KioskPlus() {
               </button>
             ))}
           </div>
-          <div className="muted" style={{ fontSize: 13, marginTop: 18 }}>
+          <div className="muted kp-big" style={{ fontSize: 13, marginTop: 18 }}>
             Bein slóð fyrir sjónvarp: <code>#/kiosk?t=aefing</code><br />Fyrir innskráningartölvu: <code>#/kiosk?t=innskraning</code>
           </div>
         </aside>
@@ -110,13 +110,13 @@ export default function KioskPlus() {
       {rail ? (
         <nav className="kp-rail" aria-label="Valmynd stöðvarskjás">
           <button onClick={() => setSetup(!setup)}><Icon name="gear" /><span>Uppsetning</span></button>
-          <button onClick={add} disabled={!panels || panels.length >= 2}><Icon name="plus" /><span>Bæta við glugga</span></button>
+          <button className="kp-big" onClick={add} disabled={!panels || panels.length >= 2}><Icon name="plus" /><span>Bæta við glugga</span></button>
           <button onClick={() => { setLayout({ ...layout, panels: null }); setSetup(true) }}><Icon name="grid" /><span>Nýtt</span></button>
-          <button onClick={fullscreen}><Icon name="up" /><span>{fs ? 'Hætta fullum skjá' : 'Fullur skjár'}</span></button>
+          <button className="kp-big" onClick={fullscreen}><Icon name="up" /><span>{fs ? 'Hætta fullum skjá' : 'Fullur skjár'}</span></button>
           <hr />
           {panels && panels.map((p, i) => <div key={i} className="kp-rail-note">{i + 1}. {PANEL_NAMES[p.type]}</div>)}
-          <div style={{ flex: 1 }} />
-          <button onClick={() => setLayout({ ...layout, rail: false })}><Icon name="next" /><span>Fela stiku</span></button>
+          <div className="kp-big" style={{ flex: 1 }} />
+          <button className="kp-big" onClick={() => setLayout({ ...layout, rail: false })}><Icon name="next" /><span>Fela stiku</span></button>
           <button onClick={back}><Icon name="back" /><span>Til baka</span></button>
         </nav>
       ) : (
