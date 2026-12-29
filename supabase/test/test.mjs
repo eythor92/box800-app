@@ -385,5 +385,11 @@ ok(yp0.email === 'yf0@test.is' && yp0.guardian_id === null && yp0.role === 'memb
 await as(''); await q(`delete from profiles where id = $1`, [yu[2].pid]); await as(yu[2].a); await q(`select ensure_profile()`);
 ok((await q(`select email from profiles where auth_id = $1`, [yu[2].a]))[0]?.email === 'yf2@test.is', 'Yfirferð: innskráð/ur án prófíls fær nýjan');
 
+// Eigið markmið
+await as(''); await db.exec(fs.readFileSync(new URL('025_markmid.sql', dir), 'utf8'));
+await as(yu[0].a); await q(`update profiles set year_goal = 120 where id = $1`, [yu[0].pid]);
+ok((await q(`select year_goal from profiles where id = $1`, [yu[0].pid]))[0].year_goal === 120, 'Markmið: iðkandi stillir sitt eigið');
+await expectErr(() => q(`update profiles set year_goal = 0 where id = $1`, [yu[0].pid]), 'year_goal', 'Markmið: núll er ekki leyfilegt');
+
 console.log(fails ? `\n${fails} próf féllu` : '\nÖll próf stóðust');
 process.exit(fails ? 1 : 0);

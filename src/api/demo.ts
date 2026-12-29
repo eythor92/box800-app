@@ -20,6 +20,7 @@ import ptvSql from '../../supabase/migrations/020_myndbond.sql?raw'
 import linkSql from '../../supabase/migrations/021_tilkynningar_hlekkir.sql?raw'
 import coachSql from '../../supabase/migrations/023_taka_thjalfara_ut.sql?raw'
 import reviewSql from '../../supabase/migrations/024_yfirferd.sql?raw'
+import goalSql from '../../supabase/migrations/025_markmid.sql?raw'
 import demoSql from '../../supabase/demo/demo_seed.sql?raw'
 import type { Api, Profile, Settings, Workout } from './types'
 
@@ -60,6 +61,7 @@ export async function demoApi(): Promise<Api> {
   await db.exec(linkSql)
   await db.exec(coachSql)
   await db.exec(reviewSql)
+  await db.exec(goalSql)
   await db.exec(demoSql)
 
   const demoBlobs = new Map<string, string>()

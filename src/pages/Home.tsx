@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useData } from '../ctx'
+import { useApp, useData } from '../ctx'
+import GoalSheet from '../components/GoalSheet'
 import { Icon } from '../components/Icon'
 import ClassSheet from '../components/ClassSheet'
 import PromoCard from '../components/PromoCard'
@@ -13,7 +14,8 @@ const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 15
 const MONTHS_LONG = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember']
 
 export default function Home() {
-    const nav = useNavigate()
+  const { me } = useApp()
+  const nav = useNavigate()
   const now = useNow(30000)
   const [open, setOpen] = useState<number | null>(null)
   const t = today()
@@ -40,9 +42,9 @@ export default function Home() {
   const total = att?.length ?? 0
   const month = t.slice(0, 7)
   const inMonth = (att ?? []).filter((a) => dayKey(new Date(a.starts_at)).startsWith(month)).length
-  const goal = MILESTONES.find((m) => m > total) ?? total + 500
-  const prevGoal = [...MILESTONES].reverse().find((m) => m <= total) ?? 0
-  const pct = Math.round(((total - prevGoal) / (goal - prevGoal)) * 100)
+  const auto = MILESTONES.find((m) => m > inYear) ?? inYear + 500
+  const goal = me.year_goal ?? auto
+  const [goalOpen, setGoalOpen] = useState(false)
 
   // Æfing dagsins: námskeið næsta tíma í dag, annars fyrsta námskeiðið
   const todayProg = (next && dayKey(new Date(next.starts_at)) === t ? next.program_id : null) ?? programs?.[0]?.id
@@ -78,7 +80,9 @@ export default function Home() {
       <section className="h-stats">
         <div><span>Í {MONTHS_LONG[Number(month.slice(5)) - 1]}</span><b>{inMonth}</b><small>tímar</small></div>
         <div><span>Samtals</span><b>{total}</b><small>tímar</small></div>
-        <div><span>Markmið</span><b>{goal}</b><small>vantar {goal - total}</small><i style={{ width: pct + '%' }} /></div>
+        <button onClick={() => setGoalOpen(true)} aria-label={`Markmið ársins: ${goal} æfingar. Breyta`}>
+          <span>Markmið <Icon name="edit" size={13} /></span><b>{goal}</b><small>{inYear >= goal ? 'Náð! 🎉' : `vantar ${goal - inYear}`}</small>
+        </button>
       </section>
 
       {/* Klippikort: skipti eftir */}
@@ -112,7 +116,7 @@ export default function Home() {
             {wodLines.map((l, i) => <div key={i} className={l.h ? 'hh' : l.b ? 'b' : ''} style={l.i ? { fontStyle: 'italic' } : undefined}>{l.t}</div>)}
             <div className="h-wod-f">Skoða alla æfinguna og skrá skor <Icon name="next" size={16} /></div>
           </button>
-        ) : <div className="empty">Æfing dagsins birtist kl. 20:00 kvöldið áður.</div>}
+        ) : <div className="empty">Engin æfing skráð í dag.</div>}
       </div>
 
       {/* Bókanir þínar */}
@@ -145,6 +149,7 @@ export default function Home() {
 
       </div>
       <div style={{ height: 10 }} />
+      {goalOpen && <GoalSheet done={inYear} auto={auto} onClose={() => setGoalOpen(false)} />}
       {sel && <ClassSheet c={sel} onClose={() => setOpen(null)} />}
     </div>
   )

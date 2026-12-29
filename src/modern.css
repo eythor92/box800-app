@@ -79,3 +79,5 @@
 .pp-pill select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 .pp-pill select option { color: #111; background: #fff; }
 .pp-pill:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.m-shell .h-stats button { text-align: left; padding: 0 16px; }
+.m-shell .h-stats button span svg { vertical-align: -1px; margin-left: 3px; opacity: .8; }

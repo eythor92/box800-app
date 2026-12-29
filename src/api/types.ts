@@ -15,6 +15,8 @@ export interface Profile {
   member_since?: string | null
   emergency?: string | null
   emergency_phone?: string | null
+  /** Eigið markmið um æfingar á árinu; null = sjálfvirkur áfangi */
+  year_goal?: number | null
   status?: 'active' | 'suspended' | 'inactive'
   is_dependent?: boolean
   created_at?: string
