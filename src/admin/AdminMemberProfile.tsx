@@ -98,7 +98,7 @@ export default function AdminMemberProfile() {
 
   return (
     <>
-      <button className="row muted" style={{ fontWeight: 700, fontSize: 13, letterSpacing: 1, marginBottom: 6 }} onClick={() => nav('/stjorn/idkendur')}><Icon name="back" size={16} />IÐKENDUR</button>
+      <button className="row muted" style={{ fontWeight: 700, fontSize: 15, minHeight: 36, marginBottom: 6 }} onClick={() => nav('/stjorn/idkendur')}><Icon name="back" size={16} />Iðkendur</button>
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <h1>{p.full_name || p.email}</h1>
         <div style={{ position: 'relative' }}>
@@ -230,7 +230,7 @@ export default function AdminMemberProfile() {
           {ms && ms.length === 0 && <div className="empty">Engin áskrift skráð.</div>}
           {ms && ms.length > 0 && (
             <div className="a-table">
-              <div className="thead" style={{ gridTemplateColumns: '2fr 1fr 1fr 1fr' }}><div>ÁSKRIFT</div><div>BYRJAÐI</div><div>GILDIR TIL</div><div>STAÐA</div></div>
+              <div className="thead" style={{ gridTemplateColumns: '2fr 1fr 1fr 1fr' }}><div>Áskrift</div><div>Byrjaði</div><div>Gildir til</div><div>Staða</div></div>
               {ms.map((m) => {
                 const live = m.status === 'active' && (!m.ends_on || m.ends_on >= today())
                 return (

@@ -1,77 +1,77 @@
-/* Mýkra útlit í appi iðkenda og þjálfara (stjórnborð og stöðvarskjár óbreytt).
+/* Mýkra útlit í appi iðkenda og þjálfara og stjórnborði (stöðvarskjár óbreyttur).
    Færri kassar: fylltir fletir í stað útlína, rúnuð horn, venjulegir stafir í stað hástafa. */
-.m-shell { --r: 18px; --soft: #14181d; --soft-2: #1d2329; }
-:root[data-theme="light"] .m-shell { --soft: #ffffff; --soft-2: #e8ebef; }
+:is(.m-shell, .a-shell) { --r: 18px; --soft: #14181d; --soft-2: #1d2329; }
+:root[data-theme="light"] :is(.m-shell, .a-shell) { --soft: #ffffff; --soft-2: #e8ebef; }
 
 /* Haus og valmynd */
-.m-shell .m-top { background: var(--bg); border-bottom: 0; padding-top: calc(14px + env(safe-area-inset-top)); }
-.m-shell .m-seg { width: max-content; margin: 0 auto 10px; padding: 4px; gap: 0; border-radius: 99px; background: var(--soft-2); }
-.m-shell .m-seg button { border-radius: 99px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; padding: 7px 18px; color: var(--muted); }
-.m-shell .m-seg button.on { background: var(--accent); color: var(--accent-ink); }
-.m-shell .m-head .title { text-transform: none; font-family: inherit; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
-.m-shell .icon-btn { border-radius: 99px; }
-.m-shell .m-nav a { text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 600; color: var(--muted); border-radius: 16px; }
-.m-shell .m-nav a.active { background: none; color: var(--hi); }
+:is(.m-shell, .a-shell) .m-top { background: var(--bg); border-bottom: 0; padding-top: calc(14px + env(safe-area-inset-top)); }
+:is(.m-shell, .a-shell) .m-seg { width: max-content; margin: 0 auto 10px; padding: 4px; gap: 0; border-radius: 99px; background: var(--soft-2); }
+:is(.m-shell, .a-shell) .m-seg button { border-radius: 99px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; padding: 7px 18px; color: var(--muted); }
+:is(.m-shell, .a-shell) .m-seg button.on { background: var(--accent); color: var(--accent-ink); }
+:is(.m-shell, .a-shell) .m-head .title { text-transform: none; font-family: inherit; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+:is(.m-shell, .a-shell) .icon-btn { border-radius: 99px; }
+:is(.m-shell, .a-shell) .m-nav a { text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 600; color: var(--muted); border-radius: 16px; }
+:is(.m-shell, .a-shell) .m-nav a.active { background: none; color: var(--hi); }
 
 /* Fletir */
-.m-shell .card, .m-shell .stat, .m-shell .workout-box, .m-shell .h-punch, .m-shell .ptv, .m-shell .promo, .m-shell .h-lift, .m-shell .h-wod, .m-shell .lb-link { border: 0; border-radius: 20px; background: var(--soft); }
-.m-shell .empty { border: 0; border-radius: 20px; background: var(--soft); color: var(--muted); font-size: 15px; }
-.m-shell .workout-box { overflow: hidden; }
-.m-shell .sheet { border: 0; border-radius: 28px 28px 0 0; }
-.m-shell .sheet .stat { background: var(--soft-2); }
+:is(.m-shell, .a-shell) .card, :is(.m-shell, .a-shell) .stat, :is(.m-shell, .a-shell) .workout-box, :is(.m-shell, .a-shell) .h-punch, :is(.m-shell, .a-shell) .ptv, :is(.m-shell, .a-shell) .promo, :is(.m-shell, .a-shell) .h-lift, :is(.m-shell, .a-shell) .h-wod, :is(.m-shell, .a-shell) .lb-link { border: 0; border-radius: 20px; background: var(--soft); }
+:is(.m-shell, .a-shell) .empty { border: 0; border-radius: 20px; background: var(--soft); color: var(--muted); font-size: 15px; }
+:is(.m-shell, .a-shell) .workout-box { overflow: hidden; }
+:is(.m-shell, .a-shell) .sheet { border: 0; border-radius: 28px 28px 0 0; }
+:is(.m-shell, .a-shell) .sheet .stat { background: var(--soft-2); }
 
 /* Letur */
-.m-shell .label, .m-shell .field > span, .m-shell .workout-sec { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
-.m-shell .section-title { text-transform: none; letter-spacing: -.01em; font-size: 19px; font-weight: 700; color: var(--hi); padding: 30px 20px 12px; }
-.m-shell .section-title svg { display: none; }
-.m-shell .h-more { letter-spacing: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
-.m-shell .badge { border-radius: 99px; letter-spacing: 0; font-size: 12px; font-weight: 700; padding: 5px 11px; }
+:is(.m-shell, .a-shell) .label, :is(.m-shell, .a-shell) .field > span, :is(.m-shell, .a-shell) .workout-sec { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+:is(.m-shell, .a-shell) .section-title { text-transform: none; letter-spacing: -.01em; font-size: 19px; font-weight: 700; color: var(--hi); padding: 30px 20px 12px; }
+:is(.m-shell, .a-shell) .section-title svg { display: none; }
+:is(.m-shell, .a-shell) .h-more { letter-spacing: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
+:is(.m-shell, .a-shell) .badge { border-radius: 99px; letter-spacing: 0; font-size: 12px; font-weight: 700; padding: 5px 11px; }
 
 /* Takkar og reitir */
-.m-shell .btn { border-radius: 99px; height: 52px; text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 700; }
-.m-shell .btn-sm { height: 38px; font-size: 14px; padding: 0 16px; }
-.m-shell .btn-outline, .m-shell .btn-ghost { border: 0; background: var(--soft-2); color: var(--hi); }
-.m-shell .pill-btn, .m-shell .chip { border-radius: 99px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
-.m-shell .chip:not(.on) { border-color: transparent; background: var(--soft-2); }
-.m-shell .input, .m-shell .select, .m-shell .textarea { border-radius: 14px; border-color: transparent; background: var(--soft); }
-.m-shell .sheet .input, .m-shell .sheet .select, .m-shell .sheet .textarea { background: var(--soft-2); }
-:root[data-theme="light"] .m-shell .input, :root[data-theme="light"] .m-shell .select, :root[data-theme="light"] .m-shell .textarea { border-color: var(--line-2); }
+:is(.m-shell, .a-shell) .btn { border-radius: 99px; height: 52px; text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 700; }
+:is(.m-shell, .a-shell) .btn-sm { height: 38px; font-size: 14px; padding: 0 16px; }
+:is(.m-shell, .a-shell) .btn-outline, :is(.m-shell, .a-shell) .btn-ghost { border: 0; background: var(--soft-2); color: var(--hi); }
+:is(.m-shell, .a-shell) .pill-btn, :is(.m-shell, .a-shell) .chip { border-radius: 99px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
+:is(.m-shell, .a-shell) .chip:not(.on) { border-color: transparent; background: var(--soft-2); }
+:is(.m-shell, .a-shell) .input, :is(.m-shell, .a-shell) .select, :is(.m-shell, .a-shell) .textarea { border-radius: 14px; border-color: transparent; background: var(--soft); }
+:is(.m-shell, .a-shell) .sheet .input, :is(.m-shell, .a-shell) .sheet .select, :is(.m-shell, .a-shell) .sheet .textarea { background: var(--soft-2); }
+:root[data-theme="light"] :is(.m-shell, .a-shell) .input, :root[data-theme="light"] :is(.m-shell, .a-shell) .select, :root[data-theme="light"] :is(.m-shell, .a-shell) .textarea { border-color: var(--line-2); }
 
 /* Heim */
-.m-shell .h-streak { display: block; margin: 8px 16px 0; padding: 22px 20px 20px; border: 0; border-radius: 26px; background: linear-gradient(155deg, var(--soft-2), var(--soft)); }
+:is(.m-shell, .a-shell) .h-streak { display: block; margin: 8px 16px 0; padding: 22px 20px 20px; border: 0; border-radius: 26px; background: linear-gradient(155deg, var(--soft-2), var(--soft)); }
 .h-streak-top { display: flex; align-items: center; justify-content: space-between; }
 .h-streak-top b { font-family: var(--display); font-weight: 800; font-size: 64px; line-height: .85; letter-spacing: -.01em; }
 .h-streak-top span { margin-left: 10px; font-size: 18px; font-weight: 600; color: var(--text-3); }
-.m-shell .h-week { justify-content: space-between; gap: 4px; margin-top: 22px; }
-.m-shell .h-week button { width: 38px; height: 38px; font-size: 14px; font-weight: 600; background: rgba(127,140,155,.16); }
-.m-shell .h-week button.done { background: var(--accent); }
-.m-shell .h-week button.booked { background: transparent; }
-.m-shell .h-week button.today { box-shadow: 0 0 0 2px var(--warn); color: var(--hi); }
-.m-shell .h-week button.done.today { color: var(--accent-ink); }
-.m-shell .h-stats { gap: 0; margin: 12px 16px 0; padding: 18px 4px; border-radius: 26px; background: var(--soft); }
-.m-shell .h-stats div { background: none; border: 0; border-radius: 0; padding: 0 16px; overflow: visible; }
-.m-shell .h-stats span { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }
-.m-shell .h-stats b { font-size: 38px; margin-top: 2px; }
-.m-shell .h-stats i { display: none; }
-.m-shell .h-wod { padding: 20px; }
-.m-shell .h-wod-f { border-top: 0; padding-top: 4px; font-size: 15px; }
-.m-shell .h-lift { padding: 18px; flex-basis: 158px; }
-.m-shell .h-lift span { font-family: inherit; text-transform: none; font-size: 15px; font-weight: 600; line-height: 1.25; }
-.m-shell .h-punch-n b { font-family: var(--display); }
+:is(.m-shell, .a-shell) .h-week { justify-content: space-between; gap: 4px; margin-top: 22px; }
+:is(.m-shell, .a-shell) .h-week button { width: 38px; height: 38px; font-size: 14px; font-weight: 600; background: rgba(127,140,155,.16); }
+:is(.m-shell, .a-shell) .h-week button.done { background: var(--accent); }
+:is(.m-shell, .a-shell) .h-week button.booked { background: transparent; }
+:is(.m-shell, .a-shell) .h-week button.today { box-shadow: 0 0 0 2px var(--warn); color: var(--hi); }
+:is(.m-shell, .a-shell) .h-week button.done.today { color: var(--accent-ink); }
+:is(.m-shell, .a-shell) .h-stats { gap: 0; margin: 12px 16px 0; padding: 18px 4px; border-radius: 26px; background: var(--soft); }
+:is(.m-shell, .a-shell) .h-stats div { background: none; border: 0; border-radius: 0; padding: 0 16px; overflow: visible; }
+:is(.m-shell, .a-shell) .h-stats span { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }
+:is(.m-shell, .a-shell) .h-stats b { font-size: 38px; margin-top: 2px; }
+:is(.m-shell, .a-shell) .h-stats i { display: none; }
+:is(.m-shell, .a-shell) .h-wod { padding: 20px; }
+:is(.m-shell, .a-shell) .h-wod-f { border-top: 0; padding-top: 4px; font-size: 15px; }
+:is(.m-shell, .a-shell) .h-lift { padding: 18px; flex-basis: 158px; }
+:is(.m-shell, .a-shell) .h-lift span { font-family: inherit; text-transform: none; font-size: 15px; font-weight: 600; line-height: 1.25; }
+:is(.m-shell, .a-shell) .h-punch-n b { font-family: var(--display); }
 
 /* Tímatafla */
-.m-shell .daybar { padding: 4px 10px 10px; gap: 4px; }
-.m-shell .daybar button { border: 0; border-radius: 18px; min-height: 66px; }
-.m-shell .daybar button .d { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; }
-.m-shell .daybar button.on { background: var(--accent); }
-.m-shell .daybar button.on .d, .m-shell .daybar button.on .n { color: var(--accent-ink); }
-.m-shell .class-row { width: calc(100% - 32px); margin: 0 16px 10px; padding: 16px; border: 0; border-radius: 20px; background: var(--soft); }
-.m-shell .class-row .time { width: 56px; }
-.m-shell .class-row .name { font-family: inherit; text-transform: none; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
-:root[data-theme="light"] .m-shell .class-row, :root[data-theme="light"] .m-shell .h-stats, :root[data-theme="light"] .m-shell .h-streak { box-shadow: 0 1px 3px rgba(16,24,40,.06); }
+:is(.m-shell, .a-shell) .daybar { padding: 4px 10px 10px; gap: 4px; }
+:is(.m-shell, .a-shell) .daybar button { border: 0; border-radius: 18px; min-height: 66px; }
+:is(.m-shell, .a-shell) .daybar button .d { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; }
+:is(.m-shell, .a-shell) .daybar button.on { background: var(--accent); }
+:is(.m-shell, .a-shell) .daybar button.on .d, :is(.m-shell, .a-shell) .daybar button.on .n { color: var(--accent-ink); }
+:is(.m-shell, .a-shell) .class-row { width: calc(100% - 32px); margin: 0 16px 10px; padding: 16px; border: 0; border-radius: 20px; background: var(--soft); }
+:is(.m-shell, .a-shell) .class-row .time { width: 56px; }
+:is(.m-shell, .a-shell) .class-row .name { font-family: inherit; text-transform: none; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+:root[data-theme="light"] :is(.m-shell, .a-shell) .class-row, :root[data-theme="light"] :is(.m-shell, .a-shell) .h-stats, :root[data-theme="light"] :is(.m-shell, .a-shell) .h-streak { box-shadow: 0 1px 3px rgba(16,24,40,.06); }
 .tt-top { background: var(--bg); padding-bottom: 6px; }
-.m-shell .m-nav { background: var(--bg); border-top-color: var(--line); }
-.m-shell .wb-log { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 700; border: 0; border-radius: 99px; background: var(--soft-2); color: var(--hi); }
+:is(.m-shell, .a-shell) .m-nav { background: var(--bg); border-top-color: var(--line); }
+:is(.m-shell, .a-shell) .wb-log { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 700; border: 0; border-radius: 99px; background: var(--soft-2); color: var(--hi); }
 /* Fellilisti fyrir námskeið */
 .pp { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px 8px; }
 .pp-pill { position: relative; flex: 0 1 240px; min-width: 0; height: 46px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-radius: 99px; background: var(--soft-2); color: var(--hi); font-size: 16px; font-weight: 600; }
@@ -79,9 +79,127 @@
 .pp-pill select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 .pp-pill select option { color: #111; background: #fff; }
 .pp-pill:focus-within { box-shadow: 0 0 0 2px var(--accent); }
-.m-shell .h-stats button { text-align: left; padding: 0 16px; }
-.m-shell .h-stats button span svg { vertical-align: -1px; margin-left: 3px; opacity: .8; }
+:is(.m-shell, .a-shell) .h-stats button { text-align: left; padding: 0 16px; }
+:is(.m-shell, .a-shell) .h-stats button span svg { vertical-align: -1px; margin-left: 3px; opacity: .8; }
 /* Rauður punktur á deginum í dag */
 .daybar button { position: relative; }
 .daybar button.now::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 99px; background: #ff4d4d; }
-.m-shell .daybar button { padding-bottom: 7px; }
+:is(.m-shell, .a-shell) .daybar button { padding-bottom: 7px; }
+
+/* ================= Stjórnborð ================= */
+.a-shell { background: var(--bg); }
+.only-m { display: none; }
+.a-shell .a-side { background: var(--soft); border-right: 0; padding: 26px 14px 18px; }
+.a-link { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; color: var(--text-3); text-decoration: none; font-size: 15px; font-weight: 600; }
+.a-link:hover { background: var(--soft-2); }
+.a-link.active { background: var(--accent); color: var(--accent-ink); }
+.a-cap { margin: 18px 14px 4px; font-size: 13px; color: var(--muted); }
+.a-nav { display: none; }
+
+.a-shell .a-main h1, .a-shell .a-main .display, .a-shell .modal .display { font-family: inherit; text-transform: none; letter-spacing: -.02em; font-weight: 700; }
+.a-shell .a-main h1 { font-size: 32px; line-height: 1.15; margin-bottom: 4px; }
+.a-shell .a-main h2.display { font-size: 21px !important; }
+.a-shell .a-card, .a-shell .modal { border: 0; border-radius: 22px; background: var(--soft); }
+.a-shell .modal { background: var(--card-2); }
+.a-shell .modal .input, .a-shell .modal .select, .a-shell .modal .textarea, .a-shell .a-card .input, .a-shell .a-card .select, .a-shell .a-card .textarea { background: var(--soft-2); }
+.a-shell .btn { height: 46px; font-size: 15px; padding: 0 20px; }
+.a-shell .btn-sm { height: 38px; font-size: 14px; padding: 0 15px; }
+.a-shell .btn-danger { border: 0; background: var(--error-bg); color: var(--error-text); }
+.a-shell .a-table { border: 0; border-radius: 22px; background: var(--soft); }
+.a-shell .a-table .thead { background: none; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); padding-top: 16px; }
+.a-shell .stepper button { border: 0; border-radius: 99px; background: var(--soft-2); }
+.a-shell .mrow:hover { background: var(--soft-2); }
+.a-shell .ins-stats div { border: 0; border-radius: 20px; background: var(--soft); }
+.a-shell .ins-stats span, .a-shell .mp-h { text-transform: none; letter-spacing: 0; }
+.a-seg { gap: 2px; padding: 4px; border-radius: 99px; background: var(--soft-2); }
+.a-shell .a-seg .chip:not(.on) { background: none; }
+.a-search { max-width: 520px; margin-top: 14px; padding: 0 16px; gap: 6px; border-radius: 99px; background: var(--soft); }
+.a-shell .a-search .input { background: none; border: 0; }
+.a-search:focus-within { box-shadow: 0 0 0 2px var(--accent-line); }
+.a-filter { flex-wrap: wrap; }
+.a-tabs { display: inline-flex; margin-top: 20px; padding: 4px; border-radius: 99px; background: var(--soft-2); }
+.a-tabs button { min-height: 40px; padding: 0 20px; border-radius: 99px; font-size: 15px; font-weight: 600; color: var(--muted); text-align: center; }
+.a-tabs button.on { background: var(--accent); color: var(--accent-ink); }
+
+/* Æfingaritill */
+.ed-part { margin-top: 14px; padding: 12px 16px 16px; border-radius: 18px; background: var(--bg); }
+.ed-part .le { border-color: transparent; border-radius: 14px; background: var(--soft-2); }
+.ed-part .le:focus-within { border-color: var(--accent-line); }
+.ed-more { margin-top: 12px; border-radius: 14px; background: var(--soft); padding: 0 14px; }
+.ed-more[open] { padding-bottom: 14px; }
+.ed-more summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; list-style: none; font-weight: 600; font-size: 15px; }
+.ed-more summary::-webkit-details-marker { display: none; }
+.ed-more summary small { color: var(--muted); font-size: 13px; font-weight: 500; }
+.ed-more[open] summary svg { transform: rotate(180deg); }
+
+/* Yfirlit vikunnar */
+.a-shell .wc-grid, .a-shell .cc { border: 0; border-radius: 22px; background: var(--soft); }
+.a-shell .wc-head span { letter-spacing: 0; font-size: 13px; font-weight: 600; text-transform: none; }
+.a-shell .wc-card { border: 0; border-left: 4px solid; border-radius: 14px; background: var(--soft-2); padding: 12px; }
+.a-shell .wc-card.on { box-shadow: 0 0 0 2px var(--accent); }
+.a-shell .wc-draft { letter-spacing: 0; font-size: 12px; }
+.a-shell .wc-add { border: 0; border-radius: 14px; background: none; }
+.a-shell .wc-add:hover { background: var(--soft-2); }
+.a-shell .wc-pop, .a-shell .wc-filter { border: 0; border-radius: 20px; }
+.a-shell .cc-ev { border-radius: 8px; }
+
+@media (max-width: 700px) {
+  .only-m { display: block; }
+  .only-d { display: none !important; }
+  .a-shell .a-top { background: var(--bg); border-bottom: 0; }
+  .a-shell .a-main { padding: 8px 16px calc(110px + env(safe-area-inset-bottom)); }
+  .a-shell .a-main h1 { font-size: 30px; }
+  .a-shell .a-main h1 + .muted { display: none; }
+  .a-shell .a-side { background: var(--card-2); left: auto; right: 0; transform: translateX(102%); border-radius: 26px 0 0 26px; }
+  .a-shell .a-side.open { transform: none; }
+  .a-nav { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+  .a-nav > * { min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); text-decoration: none; }
+  .a-nav > .active { color: var(--hi); }
+  .a-tabs { display: flex; } .a-tabs button { flex: 1; padding: 0 6px; }
+  .a-shell .pp { padding-left: 0; padding-right: 0; } .a-shell .daybar { padding-left: 0; padding-right: 0; }
+  .a-filter { flex-wrap: nowrap; margin-left: -16px; margin-right: -16px; padding: 0 16px; }
+  .a-shell .a-card { padding: 16px; }
+  .a-shell .modal { top: auto; left: 0; bottom: 0; transform: none; width: 100%; max-height: 90dvh; border-radius: 28px 28px 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
+
+  /* Ritill: þarf ekki kassa utan um kassa; Vista alltaf við höndina */
+  .a-shell section.a-card[aria-label="Ritill"] { background: none; padding: 0; }
+  .a-shell .ed-part { background: var(--soft); } .a-shell .ed-more { background: var(--soft-2); } .a-shell .ed-more .input, .a-shell .ed-more .select, .a-shell .ed-more .textarea { background: var(--soft); }
+  .ed-save { position: sticky; z-index: 20; bottom: calc(68px + env(safe-area-inset-bottom)); width: 100%; margin: 0 -16px; padding: 10px 16px; width: calc(100% + 32px); background: var(--bg); }
+  .ed-save .btn { flex: 1; }
+
+  /* Vikan sem listi, einn dagur í röð */
+  .a-shell .wc-grid { display: flex; flex-direction: column; gap: 10px; background: none; overflow: visible; }
+  .a-shell .wc-col { flex-direction: row; min-height: 0; border: 0; border-radius: 20px; background: var(--soft); }
+  .a-shell .wc-col.today { box-shadow: inset 0 0 0 2px var(--accent-line); }
+  .a-shell .wc-head { width: 60px; flex-shrink: 0; border: 0; padding: 14px 0; justify-content: flex-start; }
+  .a-shell .wc-list { flex: 1; min-width: 0; padding: 12px 12px 12px 0; justify-content: center; }
+  .a-shell .wc-add { justify-content: flex-start; padding: 0 12px; }
+
+  /* Töflur verða að spjöldum */
+  .a-shell .t-mem, .a-shell .t-cls { background: none; border-radius: 0; overflow: visible; }
+  .t-mem .a-wide, .t-cls .a-wide { min-width: 0 !important; } .t-mem .thead, .t-cls .thead { display: none; }
+  .t-mem .tr, .t-cls .tr { border: 0; border-radius: 20px; background: var(--soft); margin-bottom: 10px; padding: 14px; }
+  .t-mem .mrow { grid-template-columns: minmax(0, 1fr) 20px !important; gap: 4px 10px; }
+  .t-mem .mrow > :nth-child(1) { grid-area: 1 / 1; } .t-mem .mrow > :nth-child(6) { grid-area: 1 / 2 / 3; }
+  .t-mem .mrow > :nth-child(2) { grid-area: 2 / 1; padding-left: 52px; color: var(--muted); font-size: 14px; }
+  .t-mem .mrow > :nth-child(3) { grid-area: 3 / 1; padding-left: 52px; color: var(--muted); font-size: 14px; }
+  .t-mem .mrow > :nth-child(3)::before { content: 'Gildir til: '; }
+  .t-mem .mrow > :nth-child(4), .t-mem .mrow > :nth-child(5) { display: none; }
+  .t-cls .tr:not(.muted) { grid-template-columns: 54px minmax(0, 1fr) auto !important; gap: 8px 10px; }
+  .t-cls .tr > :nth-child(3) { grid-area: 2 / 2 / 3 / 4; font-size: 14px; margin-top: -8px; } .t-cls .tr > :nth-child(4) { grid-area: 1 / 3; }
+  .t-cls .tr > :nth-child(5) { grid-area: 3 / 1 / 4 / 3; } .t-cls .tr > :nth-child(6) { grid-area: 3 / 3; }
+  .t-cls .tr > :nth-child(7) { grid-area: 4 / 1 / 5 / 3; } .t-cls .tr > :nth-child(8) { grid-area: 4 / 3; }
+}
+@media (max-width: 700px) {
+  .a-nav-d { width: 100%; justify-content: space-between; } .a-nav-d > div { min-width: 0 !important; flex: 1; }
+  .a-shell .mp-info { grid-template-columns: 1fr 1fr; }
+}
+.toast { border-radius: 20px; }
+@media (max-width: 700px) {
+  .a-shell .mp-facts { grid-template-columns: 1fr 1fr; }
+  .a-bld .a-nav-d { display: none; }
+  .ed-foot { display: contents !important; } .ed-foot > :first-child { margin-top: 18px; }
+  .ed-save { margin-top: 12px; }
+  .toast { width: max-content; max-width: calc(100% - 32px); }
+  body:has(.ed-save) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+}

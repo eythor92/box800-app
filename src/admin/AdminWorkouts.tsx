@@ -4,6 +4,8 @@ import { useApp, useData } from '../ctx'
 import { Icon } from '../components/Icon'
 import { WorkoutRender } from '../pages/WorkoutView'
 import { addDays, cap1, dayLabel, errMsg, mondayOf, parseLines, today } from '../util'
+import ProgPicker from '../components/ProgPicker'
+import { DayBar } from '../pages/Schedule'
 import LineEditor from './LineEditor'
 import WeekBoard from './WeekBoard'
 import { newKey } from '../score'
@@ -38,27 +40,33 @@ export default function AdminWorkouts() {
         </div>
       </div>
 
-      <div className="row" style={{ gap: 26, marginTop: 22, borderBottom: '1px solid var(--line)' }}>
-        {([['week', 'VIKA'], ['day', 'DAGUR'], ['builder', 'VIKURITILL']] as const).map(([v, l]) => (
-          <button key={v} onClick={() => setView(v)} style={{ minHeight: 44, fontWeight: 700, letterSpacing: .8, fontSize: 14, color: view === v ? 'var(--hi)' : 'var(--muted)', borderBottom: `3px solid ${view === v ? 'var(--accent)' : 'transparent'}` }}>{l}</button>
+      <div className="a-tabs" role="group" aria-label="Sýn">
+        {([['week', 'Yfirlit'], ['day', 'Dagur'], ['builder', 'Öll vikan']] as const).map(([v, l]) => (
+          <button key={v} className={view === v ? 'on' : ''} aria-pressed={view === v} onClick={() => setView(v)}>{l}</button>
         ))}
       </div>
 
-      <div className="row" style={{ flexWrap: 'wrap', gap: 12, marginTop: 18, justifyContent: 'flex-end' }}>
-        <div className="chips" style={{ flexWrap: 'wrap', flex: '1 1 420px', display: view === 'week' ? 'none' : undefined }}>
+      {/* Í síma: sami fellilisti og dagatal og í appinu */}
+      <div className="only-m" style={{ marginTop: 14 }}>
+        {view !== 'week' && <ProgPicker value={prog} options={programs ?? []} onChange={setPid} onWeek={(n) => setDay(addDays(day, 7 * n))} />}
+        {view === 'day' && <DayBar week={week} day={day} setDay={setDay} />}
+      </div>
+
+      <div className={'row' + (view === 'day' ? ' only-d' : view === 'builder' ? ' a-bld' : '')} style={{ flexWrap: 'wrap', gap: 12, marginTop: 18, justifyContent: 'flex-end' }}>
+        <div className="chips only-d" style={{ flexWrap: 'wrap', flex: '1 1 420px', display: view === 'week' ? 'none' : undefined }}>
           {(programs ?? []).map((x) => (
             <button key={x.id} className={`chip${x.id === prog ? ' on' : ''}`} onClick={() => setPid(x.id)}><span className="dot" style={{ background: x.color }} />{x.name}</button>
           ))}
         </div>
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
           {view === 'builder' && (
-            <div className="row" style={{ gap: 4, background: 'var(--card-2)', border: '1px solid var(--line)', borderRadius: 3, padding: 4 }}>
+            <div className="row a-seg">
               {([[true, 'Mán–fös'], [false, 'Öll vikan']] as const).map(([v, l]) => <button key={l} className={`chip${days5 === v ? ' on' : ''}`} style={{ minHeight: 36 }} onClick={() => setDays5(v)}>{l}</button>)}
             </div>
           )}
-          <div className="row" style={{ gap: 4, background: 'var(--card-2)', border: '1px solid var(--line)', borderRadius: 3, padding: 4 }}>
+          <div className="row a-seg a-nav-d">
             <button className="icon-btn" aria-label="Fyrri" onClick={() => setDay(addDays(day, -step))}><Icon name="back" /></button>
-            <div style={{ minWidth: 200, textAlign: 'center', fontWeight: 700 }}>{view !== 'day' ? `Vika ${dayLabel(week)} – ${dayLabel(addDays(week, 6))}` : cap1(dayLabel(day, true))}</div>
+            <div style={{ minWidth: 200, textAlign: 'center', fontWeight: 700 }}>{view !== 'day' ? `${dayLabel(week)} – ${dayLabel(addDays(week, 6))}` : cap1(dayLabel(day, true))}</div>
             <button className="icon-btn" aria-label="Næsti" onClick={() => setDay(addDays(day, step))}><Icon name="next" /></button>
           </div>
         </div>
@@ -132,7 +140,7 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
     } catch (e) { toast(errMsg(e)) } finally { setSaving(false) }
   }
 
-  const status = dirty ? ['ÓVISTAÐAR BREYTINGAR', 'var(--warn-bg)', 'var(--warn)'] : !saved ? ['VANTAR', 'var(--error-bg)', 'var(--error-text)'] : saved.status === 'published' ? ['BIRT', 'var(--ok-bg)', 'var(--ok)'] : ['DRÖG', 'var(--hover)', 'var(--text-3)']
+  const status = dirty ? ['Óvistað', 'var(--warn-bg)', 'var(--warn)'] : !saved ? ['Vantar', 'var(--error-bg)', 'var(--error-text)'] : saved.status === 'published' ? ['Birt', 'var(--ok-bg)', 'var(--ok)'] : ['Drög', 'var(--hover)', 'var(--text-3)']
   const p = programs?.find((x) => x.id === prog)
 
   const body = (
@@ -140,7 +148,8 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
             {w.components.length === 0 && (
               <div className="empty" style={{ marginTop: 18 }}>Engin æfing komin fyrir þennan dag.
                 <div className="row" style={{ justifyContent: 'center', marginTop: 14, flexWrap: 'wrap' }}>
-                  <button className="btn btn-primary" onClick={() => setChooser(true)}>Byrja að skrifa</button>
+                  <button className="btn btn-primary" onClick={() => add({ type: 'metcon', title: cap1(dayLabel(day, true).split(' ')[0]), body: '', scoring: 'Hak (lokið)', scaling: 'Engin' })}>Byrja að skrifa</button>
+                  <button className="btn btn-ghost" onClick={() => setChooser(true)}>Lyfta eða annað</button>
                   {(() => {
                     const h = (workouts ?? []).find((z) => z.day === day && z.program_id === programs?.[0]?.id)
                     return h && prog !== programs?.[0]?.id ? <button className="btn btn-ghost" onClick={() => set((n) => { n.components = structuredClone(h.components) })}>Afrita {programs?.[0]?.name}-æfingu dagsins</button> : null
@@ -150,7 +159,7 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
             )}
 
             {w.components.map((c, i) => (
-              <div key={i} style={{ marginTop: 16, border: '1px solid var(--line-3)', borderRadius: 3, background: 'var(--bg)', padding: '12px 16px 16px' }}>
+              <div key={i} className="ed-part">
                 <div className="row" style={{ gap: 4 }}>
                   <span className="label grow"><span style={{ color: 'var(--accent)' }}>{i + 1}.</span> {LABEL[c.type]}</span>
                   <button className="icon-btn" style={{ width: 36, height: 36 }} aria-label="Færa upp" onClick={() => i > 0 && set((n) => { [n.components[i - 1], n.components[i]] = [n.components[i], n.components[i - 1]] })}><Icon name="up" size={18} /></button>
@@ -175,7 +184,7 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
                 )}
                 {c.type === 'lift' && (
                   <div className="row" style={{ marginTop: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-                    <label className="field" style={{ width: 90 }}><span>Forskeyti</span><input className="input" value={c.prefix ?? ''} onChange={(e) => setC(i, { prefix: e.target.value })} placeholder="A" style={{ textAlign: 'center' }} /></label>
+                    
                     <label className="field grow" style={{ minWidth: 180 }}><span>Hreyfing</span>
                       <select className="select" value={c.movement_id ?? ''} onChange={(e) => { const m = movements?.find((x) => x.id === Number(e.target.value)); setC(i, { movement_id: m?.id, title: m?.name }) }} style={{ color: 'var(--accent)', fontWeight: 700 }}>
                         {!c.movement_id && <option value="">Veldu hreyfingu…</option>}
@@ -190,16 +199,14 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
                 {(c.type === 'metcon' || c.type === 'lift') && (
                   <>
                     {c.type === 'metcon' && <div className="row" style={{ marginTop: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-                      <label className="field" style={{ width: 90 }}><span>Forskeyti</span><input className="input" value={c.prefix ?? ''} onChange={(e) => setC(i, { prefix: e.target.value })} placeholder="A" style={{ textAlign: 'center' }} /></label>
-                      <label className="field grow" style={{ minWidth: 200 }}><span>Titill (valfrjálst)</span><input className="input" value={c.title ?? ''} onChange={(e) => setC(i, { title: e.target.value })} placeholder="T.d. Mánudagur" style={{ color: 'var(--accent)', fontWeight: 700 }} /></label>
+                      
+                      <label className="field grow" style={{ minWidth: 200 }}><span>Titill</span><input className="input" value={c.title ?? ''} onChange={(e) => setC(i, { title: e.target.value })} placeholder="T.d. Mánudagur" style={{ color: 'var(--accent)', fontWeight: 700 }} /></label>
                     </div>}
                     <LineEditor id={`ta${i}`} label="Leiðbeiningar" value={c.body ?? ''} onChange={(v) => setC(i, { body: v })}
                       placeholder="Ein lína í einu. Settu bendilinn í línu og ýttu á B til að feitletra eða I til að skáletra." />
-                    <label className="field" style={{ marginTop: 12 }}><span>Athugasemd til iðkenda (einu sinni)</span>
-                      <textarea className="textarea" rows={2} value={c.comment ?? ''} onChange={(e) => setC(i, { comment: e.target.value })} placeholder="T.d. Veljið þyngd sem þið ráðið við í öllum umferðum" />
-                    </label>
-                    {c.type === 'lift' && <div className="muted" style={{ fontSize: 13, marginTop: 10 }}>Iðkendur skrá þyngdina sína. Hún vistast í sögunni þeirra fyrir {c.title || 'hreyfinguna'}, með línuriti og PR.</div>}
-                    {c.type === 'metcon' && <div className="row" style={{ marginTop: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                    <details className="ed-more" open={!!(c.comment || c.prefix) || undefined}>
+                      <summary><span className="grow">Fleiri valkostir</span><small>{c.type === 'metcon' ? `Skráning: ${c.scoring ?? 'Hak (lokið)'}` : 'Forskeyti og athugasemd'}</small><Icon name="down" size={18} /></summary>
+                      {c.type === 'metcon' && <div className="row" style={{ marginTop: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                       <label className="field grow" style={{ minWidth: 180 }}><span>Skráning</span>
                         <select className="select" value={c.scoring ?? 'Hak (lokið)'} onChange={(e) => setC(i, { scoring: e.target.value })}>{SCORING.map((s) => <option key={s}>{s}</option>)}</select>
                       </label>
@@ -208,6 +215,12 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
                         <select className="select" value={c.scaling ?? 'Engin'} onChange={(e) => setC(i, { scaling: e.target.value })}>{SCALING.map((s) => <option key={s}>{s}</option>)}</select>
                       </label>
                     </div>}
+                      <label className="field" style={{ marginTop: 12 }}><span>Athugasemd til iðkenda</span>
+                      <textarea className="textarea" rows={2} value={c.comment ?? ''} onChange={(e) => setC(i, { comment: e.target.value })} placeholder="T.d. Veljið þyngd sem þið ráðið við í öllum umferðum" />
+                    </label>
+                      <label className="field" style={{ width: 110, marginTop: 12 }}><span>Forskeyti (t.d. A)</span><input className="input" value={c.prefix ?? ''} onChange={(e) => setC(i, { prefix: e.target.value })} placeholder="A" style={{ textAlign: 'center' }} /></label>
+                    </details>
+                    {c.type === 'lift' && <div className="muted" style={{ fontSize: 13, marginTop: 10 }}>Iðkendur skrá þyngdina sína. Hún vistast í sögunni þeirra fyrir {c.title || 'hreyfinguna'}, með línuriti og PR.</div>}
                   </>
                 )}
                 {(c.type === 'video' || c.type === 'image') && (
@@ -225,8 +238,8 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
 
             {w.components.length > 0 && (
               <>
-                <button className="btn btn-block" style={{ marginTop: 14, border: '1.5px dashed var(--accent)', color: 'var(--accent)' }} onClick={() => setChooser(true)}>+ Bæta við hluta</button>
-                <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--line)', gap: 14 }}>
+                <button className="btn btn-ghost btn-block" style={{ marginTop: 14 }} onClick={() => setChooser(true)}>+ Bæta við hluta</button>
+                <div className={'row' + (compact ? '' : ' ed-foot')} style={{ flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--line)', gap: 14 }}>
                   {pt ? <div className="muted" style={{ fontSize: 14 }}>Aðeins {pt.name.split(' ')[0]} sér þessa æfingu, strax og hún er vistuð.</div> : <div>
                     <label className="field"><span>Hvenær sjá iðkendur æfinguna?</span>
                       <select className="select" style={{ minWidth: compact ? 0 : 260, width: compact ? '100%' : undefined }} value={w.publish_mode} onChange={(e) => set((n) => { n.publish_mode = e.target.value as Workout['publish_mode'] })}>
@@ -235,7 +248,7 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
                     </label>
                     <div className="row" style={{ marginTop: 6, gap: 6, fontSize: 14, color: 'var(--text-2)' }}><Icon name="clock" size={16} color="var(--accent)" />{publishText(w.publish_mode, day)}</div>
                   </div>}
-                  <div className="row">
+                  <div className={'row' + (compact ? '' : ' ed-save')}>
                     <button className="btn btn-ghost" disabled={saving} onClick={() => save('draft')}>Vista sem drög</button>
                     <button className="btn btn-primary" disabled={saving} onClick={() => save('published')}>Vista</button>
                   </div>
@@ -265,9 +278,9 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
             </div>
             {body}
           </section>
-          <aside style={{ flex: '1 1 280px', maxWidth: 340 }} aria-label="Forskoðun">
+          <aside className="only-d" style={{ flex: '1 1 280px', maxWidth: 340 }} aria-label="Forskoðun">
             <div className="label" style={{ marginBottom: 8 }}>Svona sést þetta í appinu</div>
-            <div style={{ border: '1px solid var(--line)', borderRadius: 3, background: 'var(--bg)', padding: '18px 16px 20px', fontSize: 14 }}>
+            <div style={{ border: '1px solid var(--line)', borderRadius: 'var(--r)', background: 'var(--bg)', padding: '18px 16px 20px', fontSize: 14 }}>
               <div className="display" style={{ fontSize: 22 }}>{p?.name} – {dayLabel(day)}</div>
               {w.components.length ? <WorkoutRender w={w} /> : <div className="muted" style={{ marginTop: 12 }}>Ekkert til að sýna enn.</div>}
             </div>
@@ -288,9 +301,9 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
                 ['metcon', 'Æfing (einu sinni)', 'Texti, athugasemd, skráning og skölun', true],
               ] as const).map(([t, l, d, main]) => (
                 <button key={t} onClick={() => add({ type: t, title: t === 'metcon' && !w.components.length ? cap1(dayLabel(day, true).split(' ')[0]) : '', body: '', scoring: t === 'metcon' ? 'Hak (lokið)' : undefined, scaling: 'Engin' })}
-                  className="row" style={{ minHeight: 58, padding: '0 16px', borderRadius: 3, border: `1.5px solid ${main ? 'var(--accent)' : 'var(--line-3)'}`, background: main ? 'var(--hover)' : 'transparent' }}>
+                  className="row" style={{ minHeight: 58, padding: '0 16px', borderRadius: 'var(--r)', border: `1.5px solid ${main ? 'var(--accent)' : 'var(--line-3)'}`, background: main ? 'var(--hover)' : 'transparent' }}>
                   <span className="grow"><span style={{ display: 'block', color: 'var(--accent)', fontWeight: 700 }}>{l}</span><span className="muted" style={{ fontSize: 13 }}>{d}</span></span>
-                  {main && <span className="badge badge-accent">MEST NOTAÐ</span>}
+                  {main && <span className="badge badge-accent">Mest notað</span>}
                 </button>
               ))}
             </div>
@@ -299,11 +312,11 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
               <input className="input" value={libQ} onChange={(e) => setLibQ(e.target.value)} placeholder="Leita, t.d. back squat" aria-label="Leita í hreyfingasafni" />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10, maxHeight: 320, overflowY: 'auto' }}>
                 {(movements ?? []).filter((m) => !libQ || m.name.toLowerCase().includes(libQ.toLowerCase())).map((m) => (
-                  <button key={m.id} className="row" style={{ minHeight: 46, padding: '0 16px', borderRadius: 3, border: '1px solid var(--line)', justifyContent: 'space-between', fontWeight: 600 }}
+                  <button key={m.id} className="row" style={{ minHeight: 46, padding: '0 16px', borderRadius: 'var(--r)', border: '1px solid var(--line)', justifyContent: 'space-between', fontWeight: 600 }}
                     onClick={() => add({ type: 'lift', movement_id: m.id, title: m.name, sets: 1, reps: 5, body: '', scoring: 'Þyngd (kg)', scaling: 'Engin' })}>{m.name}<span className="muted" style={{ fontSize: 13, fontWeight: 500 }}>Þyngd (kg)</span></button>
                 ))}
                 {libQ.trim() && !(movements ?? []).some((m) => m.name.toLowerCase() === libQ.trim().toLowerCase()) && (
-                  <button className="row" style={{ minHeight: 46, padding: '0 16px', borderRadius: 3, border: '1.5px dashed var(--accent)', color: 'var(--accent)', fontWeight: 700 }}
+                  <button className="row" style={{ minHeight: 46, padding: '0 16px', borderRadius: 'var(--r)', border: '1.5px dashed var(--accent)', color: 'var(--accent)', fontWeight: 700 }}
                     onClick={async () => { try { const m = await api.addMovement(libQ); reloadMov(); add({ type: 'lift', movement_id: m.id, title: m.name, sets: 1, reps: 5, body: '', scoring: 'Þyngd (kg)', scaling: 'Engin' }) } catch (e) { toast(errMsg(e)) } }}>
                     + Bæta „{libQ.trim()}“ við hreyfingasafnið
                   </button>

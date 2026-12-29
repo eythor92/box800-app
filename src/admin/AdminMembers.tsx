@@ -35,7 +35,7 @@ export default function AdminMembers() {
   const inTab = (st: Tab, t: Tab, role?: string) => t === 'all' || (t === 'staff' ? role !== 'member' : t === 'active' ? st !== 'inactive' && st !== 'suspended' : st === t)
   const shown = rows.filter((m) => inTab(m.st, tab, m.role) && (!q || `${m.full_name} ${m.email} ${m.phone}`.toLowerCase().includes(q.toLowerCase())))
   const tabs: [Tab, string][] = [['active', 'Virkir'], ['new', 'Nýir'], ['expiring', 'Áskrift að renna út'], ['staff', 'Starfsfólk'], ['suspended', 'Í bið'], ['inactive', 'Óvirkir'], ['all', 'Allir']]
-  const flag: Record<string, [string, string, string]> = { new: ['NÝR', 'var(--ok-bg)', 'var(--ok)'], expiring: ['RENNUR ÚT', 'var(--warn-bg)', 'var(--warn)'], inactive: ['ÓVIRKUR', 'var(--hover)', 'var(--muted)'], suspended: ['Í BIÐ', 'var(--warn-bg)', 'var(--warn)'] }
+  const flag: Record<string, [string, string, string]> = { new: ['Nýr', 'var(--ok-bg)', 'var(--ok)'], expiring: ['Rennur út', 'var(--warn-bg)', 'var(--warn)'], inactive: ['ÓVIRKUR', 'var(--hover)', 'var(--muted)'], suspended: ['Í BIÐ', 'var(--warn-bg)', 'var(--warn)'] }
   const cols = 'minmax(0,2fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 100px 44px'
 
   const kt = (nw?.kt ?? '').replace(/\D/g, '')
@@ -62,7 +62,7 @@ export default function AdminMembers() {
             <div key={m.id} className="row" style={{ gap: 12, padding: '12px 0', borderTop: '1px solid var(--line)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
               <Avatar src={m.avatar_url} name={m.full_name} size={40} />
               <div className="grow" style={{ minWidth: 220 }}>
-                <div><b>{m.full_name}</b>{m.what && <span className="badge badge-outline" style={{ marginLeft: 8 }}>{m.what}</span>}{m.has_access && <span className="badge badge-grey" style={{ marginLeft: 8 }}>HEFUR NÚ AÐGANG</span>}</div>
+                <div><b>{m.full_name}</b>{m.what && <span className="badge badge-outline" style={{ marginLeft: 8 }}>{m.what}</span>}{m.has_access && <span className="badge badge-grey" style={{ marginLeft: 8 }}>Hefur nú aðgang</span>}</div>
                 <div className="muted" style={{ fontSize: 14 }}>{m.email}{m.phone ? ' · ' + m.phone : ''} · {relDay(m.created_at)}</div>
                 {m.body && <div style={{ marginTop: 6, whiteSpace: 'pre-wrap' }}>{m.body}</div>}
               </div>
@@ -74,18 +74,18 @@ export default function AdminMembers() {
           ))}
         </section>
       )}
-      <div className="row" style={{ flexWrap: 'wrap', marginTop: 20 }}>
+      <div className="chips a-filter" style={{ marginTop: 20 }}>
         {tabs.map(([t, l]) => <button key={t} className={`chip${tab === t ? ' on' : ''}`} onClick={() => setTab(t)}>{l} <span style={{ opacity: .75 }}>{rows.filter((m) => inTab(m.st, t, m.role)).length}</span></button>)}
       </div>
-      <div className="row" style={{ marginTop: 14, maxWidth: 520 }}>
+      <div className="row a-search">
         <Icon name="search" color="var(--muted)" />
         <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Leita að nafni, netfangi eða síma…" aria-label="Leita að iðkanda" />
         {q && <button className="icon-btn" aria-label="Hreinsa leit" onClick={() => setQ('')}><Icon name="x" size={18} /></button>}
       </div>
       {error && <div className="error" style={{ marginTop: 16 }}>{error}</div>}
-      <div className="a-table" style={{ marginTop: 16 }}>
-        <div style={{ minWidth: 860 }}>
-          <div className="thead" style={{ gridTemplateColumns: cols }}><div>NAFN</div><div>ÁSKRIFT</div><div>GILDIR TIL</div><div>SÍÐAST MÆTT</div><div>30 DAGAR</div><div /></div>
+      <div className="a-table t-mem" style={{ marginTop: 16 }}>
+        <div className="a-wide" style={{ minWidth: 860 }}>
+          <div className="thead" style={{ gridTemplateColumns: cols }}><div>Nafn</div><div>Áskrift</div><div>Gildir til</div><div>Síðast mætt</div><div>30 dagar</div><div /></div>
           {!data && !error && <div className="spinner" />}
           {shown.map((m) => {
             const f = flag[m.st]
@@ -96,7 +96,7 @@ export default function AdminMembers() {
                   <div style={{ minWidth: 0 }}>
                     <div className="ellipsis" style={{ color: 'var(--accent)', fontWeight: 600 }}>{m.full_name || m.email}</div>
                     <div className="row" style={{ gap: 4 }}>
-                      {m.role !== 'member' && <span className="badge badge-accent">{m.role === 'owner' ? 'STJÓRNANDI' : 'ÞJÁLFARI'}</span>}
+                      {m.role !== 'member' && <span className="badge badge-accent">{m.role === 'owner' ? 'Eigandi' : 'Þjálfari'}</span>}
                       {f && <span className="badge" style={{ background: f[1], color: f[2] }}>{f[0]}</span>}
                     </div>
                   </div>

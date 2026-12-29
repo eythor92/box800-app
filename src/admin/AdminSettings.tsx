@@ -44,7 +44,7 @@ export default function AdminSettings() {
             <label className="row" style={{ flexWrap: 'wrap', marginTop: 10, cursor: 'pointer' }}>
               <input type="radio" name="om" checked={s.open_mode === 'relative'} onChange={() => setS({ ...s, open_mode: 'relative' })} style={{ width: 18, height: 18 }} />
               <input className="input" style={box} type="number" min={0} value={s.open_minutes} onChange={(e) => setS({ ...s, open_mode: 'relative', open_minutes: Math.max(0, parseInt(e.target.value || '0', 10) || 0) })} aria-label="Mínútur" />
-              <span className="muted">Eða: mínútum fyrir hvern tíma</span>
+              <span className="muted">mínútum fyrir hvern tíma</span>
             </label>
             <div style={{ color: 'var(--accent)', fontSize: 14, margin: '8px 0 4px 28px' }}>
               {s.open_mode === 'fixed'

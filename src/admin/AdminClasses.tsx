@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp, useData } from '../ctx'
 import { Icon } from '../components/Icon'
+import { DayBar } from '../pages/Schedule'
 import ClassCalendar from './ClassCalendar'
 import { addDays, mondayOf, cap1, dayKey, dayLabel, dayStart, errMsg, hhmm, today, weekdayIdx, DAYS_SHORT } from '../util'
 
 export default function AdminClasses() {
   const { api, toast, refresh } = useApp()
   const [day, setDay] = useState(today())
-  const [view, setView] = useState<'week' | 'day'>(() => { try { return sessionStorage.getItem('box800-cls-view') === 'day' ? 'day' : 'week' } catch { return 'week' } })
+  const [view, setView] = useState<'week' | 'day'>(() => { try { return sessionStorage.getItem('box800-cls-view') === 'day' || (!sessionStorage.getItem('box800-cls-view') && window.innerWidth < 700) ? 'day' : 'week' } catch { return 'week' } })
   const [showCancelled, setShowCancelled] = useState(false)
   useEffect(() => { try { sessionStorage.setItem('box800-cls-view', view) } catch { /* ekkert */ } }, [view])
   const week = mondayOf(day)
@@ -49,11 +50,11 @@ export default function AdminClasses() {
         </div>
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
         <button className="btn btn-primary" onClick={() => programs?.length && setNc({ program_id: programs[0].id, day, time: '12:00', mins: 60, cap: '', coach_id: '', title: '' })}>+ Bæta við tíma</button>
-        <div className="row" style={{ gap: 4, background: 'var(--card-2)', border: '1px solid var(--line)', borderRadius: 3, padding: 4 }}>
+        <div className="row a-seg">
           {([['day', 'Dagur'], ['week', 'Vika']] as const).map(([v, l]) => <button key={v} className={`chip${view === v ? ' on' : ''}`} style={{ minHeight: 36 }} onClick={() => setView(v)}>{l}</button>)}
         </div>
         <button className="btn btn-ghost btn-sm" style={{ height: 46 }} onClick={() => setDay(today())}>Í dag</button>
-        <div className="row" style={{ gap: 4, background: 'var(--card-2)', border: '1px solid var(--line)', borderRadius: 3, padding: 4 }}>
+        <div className="row a-seg a-nav-d">
           <button className="icon-btn" aria-label="Fyrr" onClick={() => setDay(addDays(day, view === 'week' ? -7 : -1))}><Icon name="back" /></button>
           <div style={{ minWidth: 210, textAlign: 'center', fontWeight: 700 }}>{view === 'week' ? `${dayLabel(week)} – ${dayLabel(addDays(week, 6))}` : cap1(dayLabel(day, true))}</div>
           <button className="icon-btn" aria-label="Seinna" onClick={() => setDay(addDays(day, view === 'week' ? 7 : 1))}><Icon name="next" /></button>
@@ -73,10 +74,11 @@ export default function AdminClasses() {
       )}
 
       {view === 'day' && <>
-      <div className="a-table" style={{ marginTop: 22 }}>
-        <div style={{ minWidth: 980 }}>
+      <div className="only-m" style={{ marginTop: 14 }}><DayBar week={week} day={day} setDay={setDay} /></div>
+      <div className="a-table t-cls" style={{ marginTop: 22 }}>
+        <div className="a-wide" style={{ minWidth: 980 }}>
           <div className="thead" style={{ gridTemplateColumns: cols }}>
-            <div>TÍMI</div><div>NÁMSKEIÐ</div><div>ÞJÁLFARI</div><div>SKRÁÐIR</div><div>HÁMARK</div><div>BIÐLISTI</div><div>BREYTING GILDIR FYRIR</div><div></div>
+            <div>Tími</div><div>Námskeið</div><div>Þjálfari</div><div>Skráðir</div><div>Hámark</div><div>Biðlisti</div><div>Breyting gildir fyrir</div><div></div>
           </div>
           {!data && !error && <div className="spinner" />}
           {data && list.length === 0 && <div className="tr muted">Engir tímar þennan dag.</div>}
@@ -86,7 +88,7 @@ export default function AdminClasses() {
               <div key={c.id} className="tr" style={{ gridTemplateColumns: cols }}>
                 <div style={{ fontWeight: 700, fontSize: 16 }}>{hhmm(c.starts_at)}</div>
                 <div className="row" style={{ gap: 6, minWidth: 0 }}>
-                  <Link to={`/thjalfari/timi/${c.id}`} className="row ellipsis" style={{ fontWeight: 700, textDecoration: 'none', gap: 8, minWidth: 0 }}><span className="dot" style={{ background: c.color }} />{c.program}{c.cancelled && <span className="badge badge-danger">AFLÝST</span>}</Link>
+                  <Link to={`/thjalfari/timi/${c.id}`} className="row ellipsis" style={{ fontWeight: 700, textDecoration: 'none', gap: 8, minWidth: 0 }}><span className="dot" style={{ background: c.color }} />{c.program}{c.cancelled && <span className="badge badge-danger">Aflýst</span>}</Link>
                   <button className="icon-btn" style={{ width: 32, height: 32, flexShrink: 0 }} aria-label={'Breyta ' + c.program} onClick={() => { const base = programs?.find((p) => p.id === c.program_id)?.name ?? ''; const t = c.program === base ? '' : c.program; setEc({ id: c.id, title: t, base, coach_id: c.coach_id ?? '', cap: c.cap, oldCap: c.cap, oldCoach: c.coach_id ?? '', oldTitle: t }) }}><Icon name="edit" size={16} /></button>
                 </div>
                 <div style={{ color: 'var(--text-3)' }}>{c.coach_name ?? '–'}</div>
@@ -101,7 +103,7 @@ export default function AdminClasses() {
                   <option value="one">Bara þennan tíma</option>
                   <option value="all">Alla {DAYS_SHORT[weekdayIdx(day)].toLowerCase()}. kl. {hhmm(c.starts_at)}</option>
                 </select>
-                <button className="btn btn-sm btn-danger" onClick={async () => { try { await api.cancelClass(c.id, !c.cancelled); toast(c.cancelled ? 'Tíminn er aftur virkur' : 'Tíma aflýst – skráðir fá tilkynningu'); refresh() } catch (e) { toast(errMsg(e)) } }}>{c.cancelled ? 'Endurvekja' : 'Aflýsa'}</button>
+                <button className="btn btn-sm btn-danger" onClick={async () => { if (!c.cancelled && !window.confirm(`Aflýsa ${c.program} kl. ${hhmm(c.starts_at)}? ${c.booked} skráðir fá tilkynningu.`)) return; try { await api.cancelClass(c.id, !c.cancelled); toast(c.cancelled ? 'Tíminn er aftur virkur' : 'Tíma aflýst – skráðir fá tilkynningu'); refresh() } catch (e) { toast(errMsg(e)) } }}>{c.cancelled ? 'Endurvekja' : 'Aflýsa'}</button>
               </div>
             )
           })}
@@ -116,7 +118,7 @@ export default function AdminClasses() {
         <div className="muted" style={{ fontSize: 14 }}>Gildir fyrir alla tíma námskeiðsins nema þá sem þú hefur breytt sérstaklega.</div>
         <div className="row" style={{ flexWrap: 'wrap', gap: 12, marginTop: 14 }}>
           {(programs ?? []).map((p) => (
-            <div key={p.id} className="row" style={{ background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: 3, padding: '8px 10px' }}>
+            <div key={p.id} className="row" style={{ background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: 'var(--r)', padding: '8px 10px' }}>
               <span className="dot" style={{ background: p.color }} /><span style={{ fontWeight: 600, minWidth: 120 }}>{p.name}</span>
               <div className="stepper">
                 <button aria-label={`Fækka í ${p.name}`} onClick={async () => { if (p.default_cap > 1) { await api.updateProgramCap(p.id, p.default_cap - 1); refresh() } }}>−</button>

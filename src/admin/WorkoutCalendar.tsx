@@ -5,7 +5,7 @@ import { WorkoutRender } from '../pages/WorkoutView'
 import { addDays, cap1, dayLabel, today } from '../util'
 
 const HIDE_KEY = 'box800-cal-hidden'
-const DAYS = ['MÁN', 'ÞRI', 'MIÐ', 'FIM', 'FÖS', 'LAU', 'SUN']
+const DAYS = ['Mán', 'Þri', 'Mið', 'Fim', 'Fös', 'Lau', 'Sun']
 
 /** Fyrsti titill sem segir eitthvað um æfinguna (ekki fyrirsögn) */
 function headline(w: Workout): string {
@@ -79,7 +79,7 @@ export default function WorkoutCalendar({ week, programs, workouts, onEdit }: {
                       onClick={(e) => setOpen({ w, rect: e.currentTarget.getBoundingClientRect() })}>
                       <span className="wc-prog">{p.name}</span>
                       <span className="wc-title">{headline(w)}</span>
-                      {w.status !== 'published' && <span className="wc-draft">DRÖG</span>}
+                      {w.status !== 'published' && <span className="wc-draft">Drög</span>}
                     </button>
                   )
                 })}

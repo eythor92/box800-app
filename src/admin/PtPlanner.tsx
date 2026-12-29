@@ -18,10 +18,10 @@ export default function PtPlanner({ profileId, name }: { profileId: string; name
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div className="muted" style={{ fontSize: 14 }}>Æfingar sem aðeins {name.split(' ')[0]} sér, undir <b style={{ color: 'var(--text)' }}>1 on 1</b> í appinu.</div>
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-          <div className="row" style={{ gap: 4, background: 'var(--card-2)', border: '1px solid var(--line)', borderRadius: 3, padding: 4 }}>
+          <div className="row a-seg">
             {([[true, 'Mán–fös'], [false, 'Öll vikan']] as const).map(([v, l]) => <button key={l} className={`chip${days5 === v ? ' on' : ''}`} style={{ minHeight: 36 }} onClick={() => setDays5(v)}>{l}</button>)}
           </div>
-          <div className="row" style={{ gap: 4, background: 'var(--card-2)', border: '1px solid var(--line)', borderRadius: 3, padding: 4 }}>
+          <div className="row a-seg">
             <button className="icon-btn" aria-label="Fyrri vika" onClick={() => setWeek(addDays(week, -7))}><Icon name="back" /></button>
             <div style={{ minWidth: 190, textAlign: 'center', fontWeight: 700 }}>Vika {dayLabel(week)} – {dayLabel(addDays(week, 6))}</div>
             <button className="icon-btn" aria-label="Næsta vika" onClick={() => setWeek(addDays(week, 7))}><Icon name="next" /></button>
