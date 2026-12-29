@@ -140,7 +140,7 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
     } catch (e) { toast(errMsg(e)) } finally { setSaving(false) }
   }
 
-  const status = dirty ? ['Óvistað', 'var(--warn-bg)', 'var(--warn)'] : !saved ? ['Vantar', 'var(--error-bg)', 'var(--error-text)'] : saved.status === 'published' ? ['Birt', 'var(--ok-bg)', 'var(--ok)'] : ['Drög', 'var(--hover)', 'var(--text-3)']
+  const status = dirty ? ['Óvistað', 'var(--warn-bg)', 'var(--warn)'] : !saved ? ['Vantar', 'var(--error-bg)', 'var(--error-text)'] : saved.status === 'published' && saved.publish_at && +new Date(saved.publish_at) > Date.now() ? ['Birtist síðar', 'var(--warn-bg)', 'var(--warn)'] : saved.status === 'published' ? ['Birt', 'var(--ok-bg)', 'var(--ok)'] : ['Drög', 'var(--hover)', 'var(--text-3)']
   const p = programs?.find((x) => x.id === prog)
 
   const body = (

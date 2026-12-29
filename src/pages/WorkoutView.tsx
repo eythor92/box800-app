@@ -8,8 +8,9 @@ import ScoreSheet from '../components/ScoreSheet'
 import { compKey, compTitle, fmtResult, kindOf } from '../score'
 import { Icon } from '../components/Icon'
 import { DayBar } from './Schedule'
-import { addDays, dayLabel, mondayOf, parseLines, today } from '../util'
+import { addDays, dayKey, dayLabel, hhmm, mondayOf, parseLines, today } from '../util'
 import { useSwipeDays } from '../swipe'
+import { isLive } from '../kiosk/shared'
 
 export interface ScoreCtx {
   results: Result[]
@@ -49,6 +50,8 @@ export function WorkoutRender({ w, ctx }: { w: Workout; ctx?: ScoreCtx }) {
   )
 }
 
+const whenText = (iso: string) => `${dayLabel(dayKey(new Date(iso)))} kl. ${hhmm(iso)}`
+
 export default function WorkoutView({ coach = false }: { coach?: boolean }) {
   const [params] = useSearchParams()
   const [day, setDay] = useState(params.get('d') ?? today())
@@ -60,7 +63,7 @@ export default function WorkoutView({ coach = false }: { coach?: boolean }) {
   const pid = prog ?? programs?.[0]?.id ?? null
   const p = programs?.find((x) => x.id === pid)
   const w = (workouts ?? []).find((x) => x.program_id === pid && x.day === day)
-  const visible = w && (coach || w.status === 'published')
+  const visible = w && (coach || isLive(w, new Date()))
   const nav = useNavigate()
   const { data: results } = useData((a) => a.myComponentResults(day, day), [day])
   const [log, setLog] = useState<null | { c: WorkoutComponent; i: number; r?: Result }>(null)
@@ -79,13 +82,13 @@ export default function WorkoutView({ coach = false }: { coach?: boolean }) {
       </div>
       <div style={{ padding: '20px 16px 0' }}>
         <div className="display" style={{ fontSize: 28 }}>{p?.name} – {dayLabel(day)}</div>
-        {coach && <div className="stat" style={{ marginTop: 10, fontSize: 14, color: 'var(--text-3)' }}>Aðeins eigandi skrifar og breytir æfingum, í stjórnborðinu.{w && w.status !== 'published' ? ' Þessi æfing er enn í drögum.' : ''}</div>}
+        {coach && <div className="stat" style={{ marginTop: 10, fontSize: 14, color: 'var(--text-3)' }}>Aðeins eigandi skrifar og breytir æfingum, í stjórnborðinu.{w && w.status !== 'published' ? ' Þessi æfing er enn í drögum.' : w && !isLive(w, new Date()) ? ` Iðkendur sjá æfinguna ${whenText(w.publish_at!)}.` : ''}</div>}
         {scorable && w?.id && (
           <button className="lb-link" onClick={() => nav(`/stigatafla/${w.id}?d=${day}`)}><Icon name="chart" size={20} /><span className="grow">Skoða stigatöflu</span><Icon name="next" size={18} /></button>
         )}
         {visible ? <WorkoutRender w={w!} ctx={ctx} /> : (
           <div className="empty" style={{ marginTop: 18 }}>
-            {day > today() ? 'Æfingin birtist kl. 20:00 kvöldið áður.' : 'Engin æfing skráð fyrir þennan dag.'}
+            {w?.status === 'published' && w.publish_at ? `Æfingin birtist ${whenText(w.publish_at)}.` : day > today() ? 'Æfingin birtist kl. 20:00 kvöldið áður.' : 'Engin æfing skráð fyrir þennan dag.'}
           </div>
         )}
       </div>

@@ -39,7 +39,7 @@ export function currentClass(classes: ClassRow[], now: Date): ClassRow | undefin
 }
 
 /** Á kiosk sést æfingin aðeins þegar hún er birt (ekki drög), þó þjálfari sé innskráður */
-export function isLive(w: Workout | undefined, now: Date): w is Workout {
+export function isLive(w: Workout | undefined, now: Date): boolean {
   return !!w && w.status === 'published' && (!w.publish_at || +new Date(w.publish_at) <= +now)
 }
 
