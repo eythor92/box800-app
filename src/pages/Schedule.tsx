@@ -3,7 +3,7 @@ import type { ClassRow } from '../api'
 import { useData } from '../ctx'
 import { Avatar, Icon } from '../components/Icon'
 import ClassSheet, { classState } from '../components/ClassSheet'
-import { addDays, dayKey, dayStart, DAYS_SHORT, hhmm, minutesBetween, mondayOf, parseDay, shortTime, today } from '../util'
+import { addDays, dayKey, dayStart, DAYS_SHORT, minutesBetween, mondayOf, parseDay, shortTime, today } from '../util'
 import { useSwipeDays } from '../swipe'
 
 export function ClassRowView({ c, onOpen }: { c: ClassRow; onOpen: () => void }) {
@@ -14,7 +14,7 @@ export function ClassRowView({ c, onOpen }: { c: ClassRow; onOpen: () => void })
       <div className="grow">
         <div className="row" style={{ gap: 8 }}>
           {c.color && c.color !== '#c0c7d1' && <span className="dot" style={{ background: c.color }} />}
-          <span className="name ellipsis">{c.program}: {hhmm(c.starts_at)}</span>
+          <span className="name ellipsis">{c.program}</span>
         </div>
         <div className="meta"><Icon name="people" size={18} />{c.booked} | {c.cap}{c.waiting && !st.past ? `  ·  ${c.waiting} á biðlista` : ''}</div>
       </div>
@@ -53,7 +53,7 @@ export default function Schedule() {
 
   return (
     <>
-      <div style={{ background: 'var(--card-2)', borderBottom: '1px solid var(--line)' }}>
+      <div className="tt-top">
         <div className="row" style={{ justifyContent: 'space-between', padding: '10px 10px 0' }}>
           <button className="icon-btn" aria-label="Fyrri vika" onClick={() => setDay(addDays(week, -7))}><Icon name="back" /></button>
           <select className="select" style={{ width: 'auto', border: 0, background: 'transparent', color: 'var(--accent)', fontWeight: 700, textAlign: 'center' }}

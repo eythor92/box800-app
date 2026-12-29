@@ -1,0 +1,74 @@
+/* Mýkra útlit í appi iðkenda og þjálfara (stjórnborð og stöðvarskjár óbreytt).
+   Færri kassar: fylltir fletir í stað útlína, rúnuð horn, venjulegir stafir í stað hástafa. */
+.m-shell { --r: 18px; --soft: #14181d; --soft-2: #1d2329; }
+:root[data-theme="light"] .m-shell { --soft: #ffffff; --soft-2: #e8ebef; }
+
+/* Haus og valmynd */
+.m-shell .m-top { background: var(--bg); border-bottom: 0; padding-top: calc(14px + env(safe-area-inset-top)); }
+.m-shell .m-seg { width: max-content; margin: 0 auto 10px; padding: 4px; gap: 0; border-radius: 99px; background: var(--soft-2); }
+.m-shell .m-seg button { border-radius: 99px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; padding: 7px 18px; color: var(--muted); }
+.m-shell .m-seg button.on { background: var(--accent); color: var(--accent-ink); }
+.m-shell .m-head .title { text-transform: none; font-family: inherit; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.m-shell .icon-btn { border-radius: 99px; }
+.m-shell .m-nav a { text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 600; color: var(--muted); border-radius: 16px; }
+.m-shell .m-nav a.active { background: none; color: var(--hi); }
+
+/* Fletir */
+.m-shell .card, .m-shell .stat, .m-shell .workout-box, .m-shell .h-punch, .m-shell .ptv, .m-shell .promo, .m-shell .h-lift, .m-shell .h-wod, .m-shell .lb-link { border: 0; border-radius: 20px; background: var(--soft); }
+.m-shell .empty { border: 0; border-radius: 20px; background: var(--soft); color: var(--muted); font-size: 15px; }
+.m-shell .workout-box { overflow: hidden; }
+.m-shell .sheet { border: 0; border-radius: 28px 28px 0 0; }
+.m-shell .sheet .stat { background: var(--soft-2); }
+
+/* Letur */
+.m-shell .label, .m-shell .field > span, .m-shell .workout-sec { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.m-shell .section-title { text-transform: none; letter-spacing: -.01em; font-size: 19px; font-weight: 700; color: var(--hi); padding: 30px 20px 12px; }
+.m-shell .section-title svg { display: none; }
+.m-shell .h-more { letter-spacing: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
+.m-shell .badge { border-radius: 99px; letter-spacing: 0; font-size: 12px; font-weight: 700; padding: 5px 11px; }
+
+/* Takkar og reitir */
+.m-shell .btn { border-radius: 99px; height: 52px; text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 700; }
+.m-shell .btn-sm { height: 38px; font-size: 14px; padding: 0 16px; }
+.m-shell .btn-outline, .m-shell .btn-ghost { border: 0; background: var(--soft-2); color: var(--hi); }
+.m-shell .pill-btn, .m-shell .chip { border-radius: 99px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
+.m-shell .chip:not(.on) { border-color: transparent; background: var(--soft-2); }
+.m-shell .input, .m-shell .select, .m-shell .textarea { border-radius: 14px; border-color: transparent; background: var(--soft); }
+.m-shell .sheet .input, .m-shell .sheet .select, .m-shell .sheet .textarea { background: var(--soft-2); }
+:root[data-theme="light"] .m-shell .input, :root[data-theme="light"] .m-shell .select, :root[data-theme="light"] .m-shell .textarea { border-color: var(--line-2); }
+
+/* Heim */
+.m-shell .h-streak { display: block; margin: 8px 16px 0; padding: 22px 20px 20px; border: 0; border-radius: 26px; background: linear-gradient(155deg, var(--soft-2), var(--soft)); }
+.h-streak-top { display: flex; align-items: center; justify-content: space-between; }
+.h-streak-top b { font-family: var(--display); font-weight: 800; font-size: 64px; line-height: .85; letter-spacing: -.01em; }
+.h-streak-top span { margin-left: 10px; font-size: 18px; font-weight: 600; color: var(--text-3); }
+.m-shell .h-week { justify-content: space-between; gap: 4px; margin-top: 22px; }
+.m-shell .h-week button { width: 38px; height: 38px; font-size: 14px; font-weight: 600; background: rgba(127,140,155,.16); }
+.m-shell .h-week button.done { background: var(--accent); }
+.m-shell .h-week button.booked { background: transparent; }
+.m-shell .h-week button.today { box-shadow: 0 0 0 2px var(--warn); color: var(--hi); }
+.m-shell .h-week button.done.today { color: var(--accent-ink); }
+.m-shell .h-stats { gap: 0; margin: 12px 16px 0; padding: 18px 4px; border-radius: 26px; background: var(--soft); }
+.m-shell .h-stats div { background: none; border: 0; border-radius: 0; padding: 0 16px; overflow: visible; }
+.m-shell .h-stats span { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }
+.m-shell .h-stats b { font-size: 38px; margin-top: 2px; }
+.m-shell .h-stats i { display: none; }
+.m-shell .h-wod { padding: 20px; }
+.m-shell .h-wod-f { border-top: 0; padding-top: 4px; font-size: 15px; }
+.m-shell .h-lift { padding: 18px; flex-basis: 158px; }
+.m-shell .h-lift span { font-family: inherit; text-transform: none; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.m-shell .h-punch-n b { font-family: var(--display); }
+
+/* Tímatafla */
+.m-shell .daybar { padding: 4px 10px 10px; gap: 4px; }
+.m-shell .daybar button { border: 0; border-radius: 18px; min-height: 66px; }
+.m-shell .daybar button .d { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; }
+.m-shell .daybar button.on { background: var(--accent); }
+.m-shell .daybar button.on .d, .m-shell .daybar button.on .n { color: var(--accent-ink); }
+.m-shell .class-row { width: calc(100% - 32px); margin: 0 16px 10px; padding: 16px; border: 0; border-radius: 20px; background: var(--soft); }
+.m-shell .class-row .time { width: 56px; }
+.m-shell .class-row .name { font-family: inherit; text-transform: none; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+:root[data-theme="light"] .m-shell .class-row, :root[data-theme="light"] .m-shell .h-stats, :root[data-theme="light"] .m-shell .h-streak { box-shadow: 0 1px 3px rgba(16,24,40,.06); }
+.tt-top { background: var(--bg); padding-bottom: 6px; }
+.m-shell .m-nav { background: var(--bg); border-top-color: var(--line); }
+.m-shell .wb-log { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 700; border: 0; border-radius: 99px; background: var(--soft-2); color: var(--hi); }
