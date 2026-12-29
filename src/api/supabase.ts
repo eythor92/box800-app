@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { authMsg } from '../util'
 import type { Api, Profile, PtVideo, Workout, WorkoutComponent } from './types'
 
 export function supabaseApi(url: string, key: string): Api {
@@ -34,7 +35,7 @@ export function supabaseApi(url: string, key: string): Api {
     return r.data as NonNullable<T>
   }
   const rpc = async <T>(fn: string, args?: Record<string, unknown>) => must<T>(await sb.rpc(fn, args) as never)
-  const uid = async () => (await sb.auth.getUser()).data.user?.id ?? null
+  const uid = async () => (await sb.auth.getSession()).data.session?.user.id ?? null
 
   return {
     demo: false,
@@ -49,18 +50,20 @@ export function supabaseApi(url: string, key: string): Api {
     },
     async signIn(email, password) {
       const { error } = await sb.auth.signInWithPassword({ email, password })
-      if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Rangt netfang eða lykilorð' : error.message)
+      if (error) throw new Error(authMsg(error.message))
     },
     async signUp(email, password, fullName) {
       const { data, error } = await sb.auth.signUp({
         email, password, options: { data: { full_name: fullName }, emailRedirectTo: location.origin + location.pathname },
       })
-      if (error) throw new Error(error.message)
+      if (error) throw new Error(authMsg(error.message))
+      // Supabase segir ekki frá því ef netfangið er þegar til, en skilar þá tómum lista
+      if (!data.session && data.user && data.user.identities?.length === 0) throw new Error('Þetta netfang er þegar með aðgang. Skráðu þig inn, eða veldu „Gleymt lykilorð?“.')
       return data.session ? 'ok' : 'confirm'
     },
     async resetPassword(email) {
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
-      if (error) throw new Error(error.message)
+      if (error) throw new Error(authMsg(error.message))
     },
     async signOut() { await sb.auth.signOut() },
 
@@ -69,7 +72,11 @@ export function supabaseApi(url: string, key: string): Api {
       if (!id) return null
       const r = await sb.from('profiles').select('*').eq('auth_id', id).maybeSingle()
       if (r.error) throw new Error(r.error.message)
-      return r.data as Profile | null
+      if (r.data) return r.data as Profile
+      // Innskráð/ur en enginn prófíll (t.d. var eytt): stofna eða tengja aftur
+      await sb.rpc('ensure_profile')
+      const r2 = await sb.from('profiles').select('*').eq('auth_id', id).maybeSingle()
+      return (r2.data as Profile | null) ?? null
     },
     classList: (from, to) => rpc('class_list', { p_from: from.toISOString(), p_to: to.toISOString() }),
     book: (classId, profileId) => rpc('book_class', { p_class: classId, p_profile: profileId ?? null }),
@@ -177,7 +184,7 @@ export function supabaseApi(url: string, key: string): Api {
         x.setRequestHeader('x-upsert', 'false')
         x.setRequestHeader('Content-Type', file.type || 'video/mp4')
         x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total) }
-        x.onload = () => (x.status < 300 ? ok() : bad(new Error(x.status === 413 ? 'Myndbandið er of stórt (mest 100 MB). Prófaðu styttra myndband.' : 'Gat ekki hlaðið myndbandinu upp')))
+        x.onload = () => (x.status < 300 ? ok() : bad(new Error(x.status === 413 || /413|too large|exceeded/i.test(x.responseText) ? 'Myndbandið er of stórt (mest 50 MB). Prófaðu styttra myndband.' : 'Gat ekki hlaðið myndbandinu upp')))
         x.onerror = () => bad(new Error('Tenging rofnaði. Reyndu aftur.'))
         x.send(file)
       })

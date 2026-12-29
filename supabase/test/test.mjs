@@ -344,5 +344,46 @@ ok((await q(`select coach_id from classes where id = $1`, [tc]))[0].coach_id ===
 await q(`select set_class_coach($1, null)`, [tc]);
 ok((await q(`select coach_id from classes where id = $1`, [tc]))[0].coach_id === null, 'Þjálfari: tekinn af tíma aftur');
 
+// ---- Yfirferð fyrir opnun (024) ----
+await as('');
+await db.exec(fs.readFileSync(new URL('024_yfirferd.sql', dir), 'utf8'));
+await db.exec(`update settings set auto_cancel_on = false, open_mode = 'relative', open_minutes = 100000, cancel_minutes = 10`);
+const yp = (await q(`select id from programs order by sort limit 1`))[0].id;
+const yc = async (mins, cap) => (await q(`insert into classes (program_id, starts_at, ends_at, cap) values ($1, now() + make_interval(mins => $2), now() + make_interval(mins => $2 + 60), $3) returning id`, [yp, mins, cap]))[0].id;
+const yu = [];
+for (let i = 0; i < 4; i++) {
+  const a = `20000000-0000-0000-0000-00000000000${i}`;
+  await q(`insert into auth.users (id, email) values ($1, $2)`, [a, `yf${i}@test.is`]);
+  const pid = (await q(`select id from profiles where auth_id = $1`, [a]))[0].id;
+  await q(`insert into memberships (profile_id, plan, starts_on, punches) values ($1, 'Próf', current_date - 5, $2)`, [pid, i === 3 ? 1 : null]);
+  yu.push({ a, pid });
+}
+const yst = async (c, u) => (await q(`select status from bookings where class_id = $1 and profile_id = $2`, [c, u.pid]))[0]?.status;
+const y1 = await yc(300, 1);
+for (const u of yu.slice(0, 3)) { await as(u.a); await q(`select book_class($1)`, [y1]); }
+await as(''); await q(`update profiles set status = 'inactive' where id = $1`, [yu[1].pid]);
+await as(yu[0].a); await q(`select cancel_booking($1)`, [y1]);
+ok(await yst(y1, yu[2]) === 'booked' && await yst(y1, yu[1]) === 'waitlist', 'Yfirferð: óvirkur fremst á biðlista stoppar ekki afbókun, næsti fær plássið');
+await as(yu[1].a); ok((await q(`select has_access() x`))[0].x === false, 'Yfirferð: óvirkur með gilda áskrift sér ekki tímatöflu');
+await as(''); const y2 = await yc(-20, 5);
+await q(`insert into bookings (class_id, profile_id, status) values ($1, $2, 'booked')`, [y2, yu[0].pid]);
+await as(yu[0].a); await expectErr(() => q(`select cancel_booking($1)`, [y2]), 'byrjaður', 'Yfirferð: ekki hægt að afbóka eftir á');
+await as(''); const y3 = await yc(-100, 5); await q(`update classes set ends_at = now() - interval '20 min' where id = $1`, [y3]);
+for (const u of [yu[0], yu[2]]) await q(`insert into bookings (class_id, profile_id, status) values ($1, $2, 'booked')`, [y3, u.pid]);
+await as(yu[0].a); await q(`select self_check_in($1)`, [y3]);
+await as(''); await q(`update classes set ends_at = now() - interval '70 min' where id = $1`, [y3]); await q(`select mark_no_shows()`);
+ok(await yst(y3, yu[2]) === 'booked', 'Yfirferð: sjálf-innskráning eins merkir ekki hina fjarverandi');
+await as(U.eythor); await q(`select check_in($1, $2, true)`, [y3, yu[0].pid]); await as(''); await q(`select mark_no_shows()`);
+ok(await yst(y3, yu[2]) === 'no_show', 'Yfirferð: mæting frá þjálfara merkir fjarvist');
+const y4 = await yc(400, 1), y5 = await yc(500, 1);
+for (const c of [y4, y5]) for (const u of [yu[0], yu[3]]) { await as(u.a); await q(`select book_class($1)`, [c]); }
+await as(yu[0].a); for (const c of [y4, y5]) await q(`select cancel_booking($1)`, [c]);
+ok(await yst(y4, yu[3]) === 'booked' && await yst(y5, yu[3]) === 'waitlist', 'Yfirferð: klippikort fer ekki yfir skiptin af biðlista');
+await as(yu[0].a); await q(`update profiles set email = 'x@x.is', status = 'active', guardian_id = $1, role = 'owner' where id = $2`, [yu[1].pid, yu[0].pid]);
+const yp0 = (await q(`select email, guardian_id, role from profiles where id = $1`, [yu[0].pid]))[0];
+ok(yp0.email === 'yf0@test.is' && yp0.guardian_id === null && yp0.role === 'member', 'Yfirferð: iðkandi breytir ekki netfangi, forráðamanni eða hlutverki');
+await as(''); await q(`delete from profiles where id = $1`, [yu[2].pid]); await as(yu[2].a); await q(`select ensure_profile()`);
+ok((await q(`select email from profiles where auth_id = $1`, [yu[2].a]))[0]?.email === 'yf2@test.is', 'Yfirferð: innskráð/ur án prófíls fær nýjan');
+
 console.log(fails ? `\n${fails} próf féllu` : '\nÖll próf stóðust');
 process.exit(fails ? 1 : 0);

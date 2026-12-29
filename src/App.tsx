@@ -23,6 +23,7 @@ import AdminInsights from './admin/AdminInsights'
 import KioskPlus from './kiosk/KioskPlus'
 import Results from './pages/Results'
 import MyProfile from './pages/MyProfile'
+import { isOffline, isStaleBuild } from './util'
 import NoAccess from './pages/NoAccess'
 import LiftHistory from './pages/LiftHistory'
 import Leaderboard from './pages/Leaderboard'
@@ -55,14 +56,14 @@ export default function App() {
       const m = String((e as Error)?.message ?? e)
       setFatal(m)
       // Gömul útgáfa í geymslu reyndi að sækja skrá sem er ekki lengur til: hreinsa og endurhlaða
-      if (/import|module|dynamically|Failed to fetch/i.test(m)) fixCache(false)
+      if (isStaleBuild(m)) fixCache(false)
     }
     getApi().then((a) => { setApi(a); loadMe(a).catch(fail); setTimeout(() => { try { sessionStorage.removeItem('box800-fixed') } catch { /* */ } }, 5000) }, fail)
   }, [loadMe])
 
   useEffect(() => {
     if (!api) return
-    const off = api.onAuthChange(() => { loadMe(api) })
+    const off = api.onAuthChange(() => { loadMe(api).catch(() => undefined) }) // net datt út: halda því sem er á skjánum
     return off
   }, [api, loadMe])
 
@@ -74,13 +75,28 @@ export default function App() {
   // Án áskriftar: athuga reglulega hvort áskrift sé komin inn
   useEffect(() => {
     if (!api || !me || access) return
-    const t = setInterval(() => { api.hasAccess().then((x) => { if (x) loadMe(api) }, () => undefined) }, 60000)
+    const t = setInterval(() => { api.hasAccess().then((x) => { if (x) loadMe(api).catch(() => undefined) }, () => undefined) }, 60000)
     return () => clearInterval(t)
   }, [api, me, access, loadMe])
 
+  // Ekkert net við ræsingu: reyna aftur um leið og sambandið kemur
+  useEffect(() => {
+    if (!fatal || !isOffline(fatal)) return
+    const again = () => location.reload()
+    window.addEventListener('online', again)
+    return () => window.removeEventListener('online', again)
+  }, [fatal])
+
+  if (fatal && isOffline(fatal)) return (
+    <div className="auth"><div className="card" style={{ textAlign: 'center', maxWidth: 360 }} role="alert">
+      <div style={{ fontWeight: 800, fontSize: 19 }}>Ekkert netsamband</div>
+      <div className="muted" style={{ marginTop: 6 }}>Appið þarf netið til að sækja tímatöfluna. Athugaðu tenginguna.</div>
+      <button className="btn btn-primary btn-block" style={{ marginTop: 14 }} onClick={() => location.reload()}>Reyna aftur</button>
+    </div></div>
+  )
   if (fatal) return (
     <div className="auth"><div className="error">
-      {/import|module|fetch/i.test(fatal) ? 'Ný útgáfa af appinu er komin. Augnablik…' : 'Villa: ' + fatal}
+      {isStaleBuild(fatal) ? 'Ný útgáfa af appinu er komin. Augnablik…' : 'Villa: ' + fatal}
       <button className="btn btn-primary btn-block" style={{ marginTop: 14 }} onClick={() => fixCache(true)}>Hlaða appinu upp á nýtt</button>
     </div></div>
   )
@@ -95,7 +111,7 @@ export default function App() {
   const owner = me.role === 'owner'
 
   return (
-    <AppCtx.Provider value={{ api, me, tick, refresh: () => setTick((t) => t + 1), toast, reloadMe: () => { loadMe(api) }, access }}>
+    <AppCtx.Provider value={{ api, me, tick, refresh: () => setTick((t) => t + 1), toast, reloadMe: () => { loadMe(api).catch(() => undefined) }, access }}>
       <HashRouter>
         <Routes>
           {!access ? (

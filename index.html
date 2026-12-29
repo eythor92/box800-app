@@ -38,7 +38,7 @@
         }
         window.__box800Fix = fix;
         window.addEventListener('error', function (e) { if (e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK')) fix() }, true);
-        window.addEventListener('unhandledrejection', function (e) { if (String(e.reason && e.reason.message).match(/dynamically imported module|Failed to fetch|Importing a module/)) fix() });
+        window.addEventListener('unhandledrejection', function (e) { if (String(e.reason && e.reason.message).match(/dynamically imported module|Importing a module/)) fix() });
         setTimeout(function () { var r = document.getElementById('root'); if (r && !r.children.length) fix() }, 10000);
       })();
     </script>

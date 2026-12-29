@@ -4,7 +4,8 @@ import { useApp, useData } from '../ctx'
 import { Icon } from './Icon'
 import { dayLabel, errMsg, relDay, shortTime } from '../util'
 
-const MAX = 100 * 1024 * 1024
+// Supabase leyfir mest 50 MB á skrá í ókeypis áskrift
+const MAX = 50 * 1024 * 1024
 
 /** Myndbönd í 1 on 1: iðkandi sendir inn, þjálfari gefur endurgjöf */
 export default function PtVideos({ profileId, day, staff, name }: { profileId: string; day?: string; staff?: boolean; name?: string }) {
@@ -24,7 +25,7 @@ export default function PtVideos({ profileId, day, staff, name }: { profileId: s
 
   async function send() {
     if (!pick || !day) return
-    if (pick.size > MAX) { toast('Myndbandið er of stórt (mest 100 MB). Prófaðu styttra myndband.'); return }
+    if (pick.size > MAX) { toast('Myndbandið er of stórt (mest 50 MB). Prófaðu styttra myndband.'); return }
     setProg(0)
     try { await api.uploadPtVideo(profileId, day, pick, note, setProg); toast('Myndbandið er sent!'); setPick(null); setNote(''); refresh() }
     catch (e) { toast(errMsg(e)) } finally { setProg(null); if (file.current) file.current.value = '' }
@@ -41,7 +42,7 @@ export default function PtVideos({ profileId, day, staff, name }: { profileId: s
       {pick && (
         <div className="ptv-new">
           <div className="row" style={{ gap: 10 }}><Icon name="dumb" size={18} /><span className="grow ellipsis">{pick.name}</span><span className="muted" style={{ fontSize: 13 }}>{(pick.size / 1048576).toFixed(0)} MB</span></div>
-          {pick.size > MAX && <div style={{ color: 'var(--warn)', fontSize: 14, marginTop: 6 }}>Of stórt, mest 100 MB. Taktu styttra myndband (u.þ.b. 1 mínúta).</div>}
+          {pick.size > MAX && <div style={{ color: 'var(--warn)', fontSize: 14, marginTop: 6 }}>Of stórt, mest 50 MB. Taktu styttra myndband (u.þ.b. 30 sekúndur).</div>}
           <textarea className="textarea" rows={2} style={{ height: 'auto', padding: 10, marginTop: 10 }} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Spurning til þjálfarans (má sleppa), t.d. „Er bakið beint?“" maxLength={500} />
           {prog !== null
             ? <div className="ptv-bar" aria-label="Hleð upp"><span style={{ width: `${Math.round(prog * 100)}%` }} /><b>{Math.round(prog * 100)}%</b></div>

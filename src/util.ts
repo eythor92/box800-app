@@ -56,7 +56,23 @@ export function kyn(g: string | null | undefined, kvk: string, kk: string, hlut?
   if (g === 'karl') return kk
   return hlut ?? (kk.startsWith(kvk) ? `${kvk}(${kk.slice(kvk.length)})` : `${kvk}/${kk}`)
 }
-export function errMsg(e: unknown): string { return e instanceof Error ? e.message : String(e) }
+export const isOffline = (m: string) => /failed to fetch|load failed|networkerror|network request failed|fetch failed/i.test(m) && !/import|module/i.test(m)
+export const isStaleBuild = (m: string) => /dynamically imported module|importing a module|module script/i.test(m)
+export function errMsg(e: unknown): string {
+  const m = e instanceof Error ? e.message : String(e)
+  return isOffline(m) ? 'Ekkert netsamband. Athugaðu tenginguna og reyndu aftur.' : m
+}
+/** Villur úr innskráningarkerfinu á íslensku */
+export function authMsg(m: string): string {
+  if (isOffline(m)) return errMsg(m)
+  if (/invalid login credentials/i.test(m)) return 'Rangt netfang eða lykilorð'
+  if (/not confirmed/i.test(m)) return 'Þú átt eftir að staðfesta netfangið. Smelltu á hlekkinn í póstinum frá BOX800 (kíktu líka í ruslpóst).'
+  if (/rate limit|security purposes|too many/i.test(m)) return 'Of margar tilraunir í einu. Bíddu í smástund og reyndu aftur.'
+  if (/already registered/i.test(m)) return 'Þetta netfang er þegar með aðgang. Skráðu þig inn, eða veldu „Gleymt lykilorð?“.'
+  if (/password/i.test(m)) return 'Lykilorðið er ekki nógu sterkt. Prófaðu lengra lykilorð með bókstöfum og tölum.'
+  if (/invalid.*email|email.*invalid|validate email/i.test(m)) return 'Netfangið er ekki rétt skrifað'
+  return m
+}
 
 /** *Feitletrað* → { text, bold } */
 /** Ein lína: *feitletrað*, _skáletrað_, *_bæði_* */
