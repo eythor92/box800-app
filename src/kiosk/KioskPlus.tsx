@@ -68,7 +68,7 @@ export default function KioskPlus() {
         {!panels && (
           <div className="kp-splash">
             <img src="myndir/logo-white.png" alt="BOX800" />
-            <div className="muted" style={{ marginTop: 24, fontSize: 15, letterSpacing: 2, fontWeight: 800 }}>STÖÐVARSKJÁR</div>
+            <div className="muted" style={{ marginTop: 24, fontSize: 18, fontWeight: 600 }}>Stöðvarskjár</div>
           </div>
         )}
         {panels?.map((p, i) => {
@@ -91,7 +91,7 @@ export default function KioskPlus() {
             {panels && <button className="kp-mini" aria-label="Loka" onClick={() => setSetup(false)}><Icon name="x" /></button>}
           </div>
           <p className="muted" style={{ fontSize: 14 }}>Veldu uppsetningu fyrir þennan skjá. Tækið man valið, svo næst opnast hún sjálfkrafa.</p>
-          <div className="cb-h" style={{ marginTop: 10 }}>SNIÐMÁT</div>
+          <div className="cb-h" style={{ marginTop: 10 }}>Sniðmát</div>
           <div className="kp-tpls">
             {TEMPLATES.map((t) => (
               <button key={t.id} className="kp-tpl" onClick={() => use(t.id)}>

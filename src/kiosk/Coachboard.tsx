@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Profile, RosterRow } from '../api'
 import { useApp, useData } from '../ctx'
 import { Avatar, Icon } from '../components/Icon'
-import { addDays, kyn, cap1, dayKey, dayLabel, dayStart, errMsg, hhmm, initials, shortTime } from '../util'
+import { addDays, kyn, cap1, dayKey, dayLabel, dayStart, errMsg, initials, shortTime } from '../util'
 import { currentClass, useNow } from './shared'
 import { PanelHead, type PanelProps } from './panel'
 
@@ -26,6 +26,13 @@ export default function Coachboard(pp: PanelProps) {
   const auto = day === today ? currentClass(list, now) : list[0]
   const manual = picked && +now - picked.at < 15 * 60000 ? list.find((c) => c.id === picked.id) : undefined
   const sel = manual ?? auto
+
+  // Valinn tími á alltaf að sjást í röðinni
+  const tabs = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = tabs.current, on = el?.querySelector<HTMLElement>('.on')
+    if (el && on) el.scrollLeft += on.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - on.offsetWidth) / 2
+  }, [sel?.id, list.length])
 
   const { data: roster } = useData((a) => (sel ? a.roster(sel.id) : Promise.resolve([] as RosterRow[])), [sel?.id])
   const booked = (roster ?? []).filter((r) => r.status === 'booked')
@@ -60,11 +67,11 @@ export default function Coachboard(pp: PanelProps) {
         </div>
       } />
       <div className="kp-body" style={{ zoom: pp.zoom }}>
-        <nav className="cb-tabs" aria-label="Tímar dagsins">
+        <nav className="cb-tabs" ref={tabs} aria-label="Tímar dagsins">
           {list.map((c) => (
             <button key={c.id} className={c.id === sel?.id ? 'on' : ''} aria-pressed={c.id === sel?.id} onClick={() => setPicked({ id: c.id, at: Date.now() })}>
               <span className="cb-dot" style={{ background: c.color }} />
-              <span><b>{c.program}: {hhmm(c.starts_at)}</b><small>{shortTime(c.starts_at)}</small></span>
+              <span><b>{shortTime(c.starts_at)}</b><small>{c.program}</small></span>
             </button>
           ))}
           {classes && list.length === 0 && <span className="muted" style={{ padding: 14 }}>Engir tímar þennan dag</span>}
@@ -72,7 +79,7 @@ export default function Coachboard(pp: PanelProps) {
 
         <div className="cb-main">
           <aside className="cb-side">
-            <div className="cb-h">SKRÁ INN</div>
+            <div className="cb-h">Skrá inn</div>
             <div className="cb-search">
               <Icon name="search" size={20} />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Leita að nafni" aria-label="Leita að iðkanda" autoComplete="off" />
@@ -98,15 +105,15 @@ export default function Coachboard(pp: PanelProps) {
             {sel && (
               <>
                 <div className="cb-sec">
-                  <div className="cb-h">ÞJÁLFARI</div>
+                  <div className="cb-h">Þjálfari</div>
                   <div className="row" style={{ marginTop: 8 }}>
                     <Avatar src={sel.coach_avatar} name={sel.coach_name ?? '?'} size={34} />
                     <span className="cb-link">{sel.coach_name ?? 'Enginn skráður'}</span>
                   </div>
                 </div>
                 <div className="cb-sec">
-                  <div className="cb-h">LISTI &nbsp;<b>{booked.length} | {sel.cap}</b>{waiting.length > 0 && <b> +{waiting.length}</b>}</div>
-                  <div className="cb-h" style={{ marginTop: 2 }}>MÆTT: <b>{inside.length}</b></div>
+                  <div className="cb-h">Bókaðir &nbsp;<b>{booked.length} | {sel.cap}</b>{waiting.length > 0 && <b> +{waiting.length}</b>}</div>
+                  <div className="cb-h" style={{ marginTop: 2 }}>Mætt: &nbsp;<b>{inside.length}</b></div>
                   <ol className="cb-list">
                     {booked.map((r, i) => (
                       <li key={r.profile_id}>
@@ -116,9 +123,12 @@ export default function Coachboard(pp: PanelProps) {
                           onClick={() => act(() => api.checkIn(sel.id, r.profile_id, !r.checked_in))}>
                           {r.checked_in && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4"><path d="M5 12l5 5L20 7" /></svg>}
                         </button>
-                        <Avatar src={r.avatar_url} name={r.full_name} size={34} />
-                        <span className="grow ellipsis cb-link">{r.full_name}</span>
-                        {r.first_class && <span className="badge badge-warn">NÝR</span>}
+                        {/* Nóg að ýta á nafnið til að skrá inn; afskráning aðeins með hakinu */}
+                        <button className="cb-name" disabled={r.checked_in} tabIndex={-1} aria-hidden onClick={() => act(() => api.checkIn(sel.id, r.profile_id, true))}>
+                          <Avatar src={r.avatar_url} name={r.full_name} size={38} />
+                          <span className="grow ellipsis cb-link">{r.full_name}</span>
+                        </button>
+                        {r.first_class && <span className="badge badge-warn">Nýr</span>}
                         <button className="kp-mini" aria-label={'Valmöguleikar fyrir ' + r.full_name} onClick={() => setMenu(menu === r.profile_id ? null : r.profile_id)}><Icon name="dots" size={18} /></button>
                         {menu === r.profile_id && (
                           <div className="cb-menu" role="menu">
@@ -132,7 +142,7 @@ export default function Coachboard(pp: PanelProps) {
                   </ol>
                   {waiting.length > 0 && (
                     <>
-                      <div className="cb-h" style={{ marginTop: 14 }}>BIÐLISTI</div>
+                      <div className="cb-h" style={{ marginTop: 14 }}>Biðlisti</div>
                       <ol className="cb-list">
                         {waiting.map((r) => (
                           <li key={r.profile_id}>

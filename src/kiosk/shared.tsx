@@ -80,7 +80,7 @@ export function BigWorkout({ w, title, scale = 1, columns = 1 }: { w: Workout; t
   return (
     <div ref={box} className="bigw" style={{ fontSize: size || undefined }}>
       <div className="bigw-title">{title}</div>
-      <div style={{ columnCount: columns, columnGap: '1.6em' }}>
+      <div style={{ columnCount: columns, columnGap: '.7em' }}>
         {w.components.map((c, i) => {
           if (c.type === 'header') return <div key={i} className="bigw-sec">{c.title}</div>
           if (c.type === 'image' || c.type === 'video') return null

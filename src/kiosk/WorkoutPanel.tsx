@@ -28,7 +28,7 @@ export default function WorkoutPanel(pp: PanelProps) {
   // Stöðvarskjárinn sýnir líka æfingu sem er ekki enn birt iðkendum (drög eða birtist síðar)
   const live = w && w.components.length ? w : undefined
   const hidden = !!live && !isLive(w, now)
-  const hiddenLabel = w?.status === 'draft' ? 'DRÖG' : 'EKKI BIRT IÐKENDUM'
+  const hiddenLabel = w?.status === 'draft' ? 'Drög' : 'Ekki birt iðkendum'
 
   const body = useRef<HTMLDivElement>(null)
   const [bw, bh] = useSize(body)

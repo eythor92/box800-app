@@ -8,6 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: null, // sjá src/update.ts
       includeAssets: ['apple-touch-icon.png', 'myndir/*'],
       manifest: {
         name: 'BOX800',

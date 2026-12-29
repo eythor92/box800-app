@@ -262,7 +262,7 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
   return (
     <>
       {compact ? (
-        <section className={`a-card wk-col${day === today() ? ' today' : ''}`} aria-label={'Ritill ' + dayLabel(day)}>
+        <section data-dirty={dirty || undefined} className={`a-card wk-col${day === today() ? ' today' : ''}`} aria-label={'Ritill ' + dayLabel(day)}>
           <div className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
             <b style={{ fontSize: 15 }}>{cap1(dayLabel(day, true))}</b>
             <span className="badge" style={{ background: status[1], color: status[2] }}>{status[0]}</span>
@@ -271,7 +271,7 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
         </section>
       ) : (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, marginTop: 22, alignItems: 'flex-start' }}>
-          <section className="a-card" style={{ flex: '999 1 480px', minWidth: 0 }} aria-label="Ritill">
+          <section data-dirty={dirty || undefined} className="a-card" style={{ flex: '999 1 480px', minWidth: 0 }} aria-label="Ritill">
             <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
               <div className="row"><span className="dot" style={{ background: p?.color, width: 12, height: 12 }} /><h2 className="display" style={{ margin: 0, fontSize: 28 }}>{p?.name} – {dayLabel(day, true)}</h2></div>
               <span className="badge" style={{ background: status[1], color: status[2] }}>{status[0]}</span>
@@ -297,26 +297,26 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 14 }}>
               {([
+                ['metcon', 'Æfing', 'Texti eins og þú vilt hafa hann', true],
                 ['header', 'Kaflafyrirsögn', 'T.d. Upphitun, Styrkur, Vikan framundan', false],
-                ['metcon', 'Æfing (einu sinni)', 'Texti, athugasemd, skráning og skölun', true],
               ] as const).map(([t, l, d, main]) => (
                 <button key={t} onClick={() => add({ type: t, title: t === 'metcon' && !w.components.length ? cap1(dayLabel(day, true).split(' ')[0]) : '', body: '', scoring: t === 'metcon' ? 'Hak (lokið)' : undefined, scaling: 'Engin' })}
-                  className="row" style={{ minHeight: 58, padding: '0 16px', borderRadius: 'var(--r)', border: `1.5px solid ${main ? 'var(--accent)' : 'var(--line-3)'}`, background: main ? 'var(--hover)' : 'transparent' }}>
-                  <span className="grow"><span style={{ display: 'block', color: 'var(--accent)', fontWeight: 700 }}>{l}</span><span className="muted" style={{ fontSize: 13 }}>{d}</span></span>
-                  {main && <span className="badge badge-accent">Mest notað</span>}
+                  className={'row ch-btn' + (main ? ' main' : '')}>
+                  <span className="grow"><b>{l}</b><small>{d}</small></span>
+                  <Icon name="plus" size={20} />
                 </button>
               ))}
             </div>
-            <div style={{ borderTop: '1px solid var(--line)', marginTop: 18, paddingTop: 16 }}>
-              <div className="label" style={{ marginBottom: 8 }}>Lyfta úr hreyfingasafni (iðkendur skrá þyngd)</div>
+            <div style={{ marginTop: 22 }}>
+              <b>Lyfta</b><div className="muted" style={{ fontSize: 14, margin: '2px 0 10px' }}>Iðkendur skrá þyngdina og sjá bætingar.</div>
               <input className="input" value={libQ} onChange={(e) => setLibQ(e.target.value)} placeholder="Leita, t.d. back squat" aria-label="Leita í hreyfingasafni" />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10, maxHeight: 320, overflowY: 'auto' }}>
+              <div className="ch-list">
                 {(movements ?? []).filter((m) => !libQ || m.name.toLowerCase().includes(libQ.toLowerCase())).map((m) => (
-                  <button key={m.id} className="row" style={{ minHeight: 46, padding: '0 16px', borderRadius: 'var(--r)', border: '1px solid var(--line)', justifyContent: 'space-between', fontWeight: 600 }}
-                    onClick={() => add({ type: 'lift', movement_id: m.id, title: m.name, sets: 1, reps: 5, body: '', scoring: 'Þyngd (kg)', scaling: 'Engin' })}>{m.name}<span className="muted" style={{ fontSize: 13, fontWeight: 500 }}>Þyngd (kg)</span></button>
+                  <button key={m.id}
+                    onClick={() => add({ type: 'lift', movement_id: m.id, title: m.name, sets: 1, reps: 5, body: '', scoring: 'Þyngd (kg)', scaling: 'Engin' })}>{m.name}<Icon name="plus" size={18} color="var(--muted)" /></button>
                 ))}
                 {libQ.trim() && !(movements ?? []).some((m) => m.name.toLowerCase() === libQ.trim().toLowerCase()) && (
-                  <button className="row" style={{ minHeight: 46, padding: '0 16px', borderRadius: 'var(--r)', border: '1.5px dashed var(--accent)', color: 'var(--accent)', fontWeight: 700 }}
+                  <button style={{ color: 'var(--accent)' }}
                     onClick={async () => { try { const m = await api.addMovement(libQ); reloadMov(); add({ type: 'lift', movement_id: m.id, title: m.name, sets: 1, reps: 5, body: '', scoring: 'Þyngd (kg)', scaling: 'Engin' }) } catch (e) { toast(errMsg(e)) } }}>
                     + Bæta „{libQ.trim()}“ við hreyfingasafnið
                   </button>

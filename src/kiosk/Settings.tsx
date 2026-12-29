@@ -65,18 +65,18 @@ export function PanelSettings({ cfg, day, programs, autoName, onApply, onClose, 
     <>
       <button className="ks-back" aria-label="Loka stillingum" onClick={onClose} />
       <div className="ks" role="dialog" aria-label="Stillingar glugga">
-        <Section label="SKJÁR" value={<>{PANEL_NAMES[d.type]}<small>{d.type === 'workout' ? 'Sýnir æfingu dagsins' : 'Iðkendur skrá sig inn og mæting'}</small></>} open={open === 'type'} onToggle={() => tog('type')}>
+        <Section label="Skjár" value={<>{PANEL_NAMES[d.type]}<small>{d.type === 'workout' ? 'Sýnir æfingu dagsins' : 'Iðkendur skrá sig inn og mæting'}</small></>} open={open === 'type'} onToggle={() => tog('type')}>
           <div className="ks-btns">
             {(Object.keys(PANEL_NAMES) as PanelType[]).map((t) => <button key={t} className={d.type === t ? 'on' : ''} onClick={() => setD({ ...d, type: t })}>{PANEL_NAMES[t]}</button>)}
           </div>
         </Section>
         {d.type === 'workout' && (
           <>
-            <Section label="DAGSETNING" value={dayText} open={open === 'day'} onToggle={() => tog('day')}>
+            <Section label="Dagsetning" value={dayText} open={open === 'day'} onToggle={() => tog('day')}>
               <label className="ks-auto"><input type="checkbox" checked={d.autoDay} onChange={(e) => setD({ ...d, autoDay: e.target.checked })} /> Fylgja deginum sjálfkrafa</label>
               <Calendar value={d.day!} onPick={(x) => setD({ ...d, day: x, autoDay: false })} />
             </Section>
-            <Section label="NÁMSKEIÐ" value={pname} open={open === 'prog'} onToggle={() => tog('prog')}>
+            <Section label="Námskeið" value={pname} open={open === 'prog'} onToggle={() => tog('prog')}>
               <div className="ks-btns">
                 <button className={!d.prog ? 'on' : ''} onClick={() => setD({ ...d, prog: 0 })} style={{ gridColumn: '1 / -1' }}>Sjálfvirkt: námskeið næsta tíma</button>
                 {programs.map((p) => <button key={p.id} className={d.prog === p.id ? 'on' : ''} onClick={() => setD({ ...d, prog: p.id })}>{p.name}</button>)}
