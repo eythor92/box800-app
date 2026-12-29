@@ -81,3 +81,7 @@
 .pp-pill:focus-within { box-shadow: 0 0 0 2px var(--accent); }
 .m-shell .h-stats button { text-align: left; padding: 0 16px; }
 .m-shell .h-stats button span svg { vertical-align: -1px; margin-left: 3px; opacity: .8; }
+/* Rauður punktur á deginum í dag */
+.daybar button { position: relative; }
+.daybar button.now::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 99px; background: #ff4d4d; }
+.m-shell .daybar button { padding-bottom: 7px; }

@@ -30,7 +30,7 @@ export function DayBar({ week, day, setDay }: { week: string; day: string; setDa
       {DAYS_SHORT.map((d, i) => {
         const k = addDays(week, i)
         return (
-          <button key={k} className={k === day ? 'on' : ''} onClick={() => setDay(k)} aria-label={`${d} ${parseDay(k).getUTCDate()}.`} aria-pressed={k === day}>
+          <button key={k} className={(k === day ? 'on' : '') + (k === today() ? ' now' : '')} onClick={() => setDay(k)} aria-label={`${d} ${parseDay(k).getUTCDate()}.${k === today() ? ', í dag' : ''}`} aria-pressed={k === day}>
             <span className="d">{d}</span><span className="n">{parseDay(k).getUTCDate()}</span>
           </button>
         )
