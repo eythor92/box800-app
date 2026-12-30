@@ -400,7 +400,7 @@ await q(`delete from workouts where day = current_date`);
 await q(`insert into workouts (program_id, day, components, status, publish_mode) select id, current_date, '[]', 'published', 'now' from programs`);
 const seesN = async (u) => { await as(u.a); await db.exec('set role authenticated'); try { return (await q(`select p.name from workouts w join programs p on p.id = w.program_id where w.day = current_date order by p.sort`)).map((x) => x.name); } finally { await db.exec('reset role'); } };
 await as(''); await db.exec('grant usage on schema public, auth to authenticated; grant select on workouts, programs to authenticated; grant execute on all functions in schema auth to authenticated');
-const COURSE = ['Karlahreysti', 'Konuhreysti', 'Mömmuhreysti', 'Mömmugrunnur', 'Unglingastyrkur'];
+const COURSE = ['Heldrihreysti', 'Karlahreysti', 'Konuhreysti', 'Mömmuhreysti', 'Mömmugrunnur', 'Unglingastyrkur'];
 const sA = await seesN(nA);
 ok(sA.includes('Hreysti') && !sA.some((n) => COURSE.includes(n)), 'Námskeið: almenn áskrift sér Hreysti en ekki námskeiðin (' + sA.join(', ') + ')');
 const sK = await seesN(nK); ok(sK.includes('Karlahreysti') && !sK.includes('Konuhreysti'), 'Námskeið: karl sér Karlahreysti en ekki Konuhreysti');

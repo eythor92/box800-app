@@ -2208,7 +2208,7 @@ end $$;
 alter table profiles add column if not exists year_goal int check (year_goal is null or year_goal between 1 and 730);
 notify pgrst, 'reload schema';
 -- =====================================================================
--- BOX800 – námskeið sem aðeins skráðir sjá (Karla-, Konu-, Mömmuhreysti, Mömmugrunnur, Unglingastyrkur).
+-- BOX800 – námskeið sem aðeins skráðir sjá (Karla-, Konu-, Mömmuhreysti, Mömmugrunnur, Unglingastyrkur, Heldrihreysti).
 -- Almenn áskrift sér tímana á tímatöflunni en getur ekki bókað þá og sér ekki æfingarnar. Áskrift telst á námskeiðið ef nafn hennar
 -- inniheldur nafn námskeiðsins („Karlahreysti 3 mánuðir“) eða það er valið í program_ids.
 -- Eigandi stillir hvaða námskeið þetta eru í Bókunarstillingum.
@@ -2219,7 +2219,7 @@ begin
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'programs' and column_name = 'members_only') then
     alter table programs add column members_only boolean not null default false;
     update programs set members_only = true
-    where name in ('Karlahreysti', 'Konuhreysti', 'Mömmuhreysti', 'Mömmugrunnur', 'Unglingastyrkur');
+    where name in ('Karlahreysti', 'Konuhreysti', 'Mömmuhreysti', 'Mömmugrunnur', 'Unglingastyrkur', 'Heldrihreysti');
   end if;
 end $$;
 
