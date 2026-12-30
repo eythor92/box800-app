@@ -96,3 +96,13 @@ export function withMarks(t: string, b: boolean, i: boolean): string {
 export function parseLines(body = ''): { t: string; b: boolean; i: boolean }[] {
   return body.split('\n').map(lineMarks)
 }
+
+/** Meðaltal á viku til að ná markmiði ársins. Þegar það næst ekki fyrir áramót er miðað við heilt næsta ár. */
+export function paceText(goal: number, done: number): string {
+  if (done >= goal) return 'Markmiðinu er náð 🎉'
+  const t = new Date(today() + 'T00:00:00Z')
+  const weeks = Math.max(1, (Date.UTC(t.getUTCFullYear() + 1, 0, 1) - t.getTime()) / 6048e5)
+  const num = (n: number) => { const r = Math.round(n * 10) / 10; return r < 1 ? 'innan við 1' : String(r).replace('.', ',') }
+  const per = (goal - done) / weeks
+  return per > 7 ? `Meðaltal á nýju ári: ${num(goal / 52)} á viku` : `Meðaltal til að ná markmiði: ${num(per)} á viku`
+}

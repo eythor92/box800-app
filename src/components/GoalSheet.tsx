@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../ctx'
-import { errMsg, today } from '../util'
+import { errMsg, paceText, today } from '../util'
 
 const PICKS = [50, 100, 150, 200]
 
@@ -18,10 +18,6 @@ export default function GoalSheet({ done, auto, onClose }: { done: number; auto:
     finally { setBusy(false) }
   }
 
-  // Um það bil hversu oft í viku, miðað við það sem eftir er af árinu
-  const t = new Date(today() + 'T00:00:00Z'), weeks = Math.max(1, (Date.UTC(t.getUTCFullYear() + 1, 0, 1) - t.getTime()) / 6048e5)
-  const perWeek = Math.max(0, n - done) / weeks
-
   return (
     <>
       <button className="sheet-back" aria-label="Loka" onClick={onClose} />
@@ -36,7 +32,7 @@ export default function GoalSheet({ done, auto, onClose }: { done: number; auto:
           <input className="input" type="number" inputMode="numeric" min={1} max={730} value={v} placeholder={`T.d. ${auto}`} onChange={(e) => setV(e.target.value)} />
         </label>
         <div className="muted" style={{ marginTop: 10, minHeight: 20, fontSize: 14 }}>
-          {!ok ? '' : n <= done ? 'Þú ert þegar búin/n að ná þessu!' : perWeek > 7 ? 'Þetta næst varla fyrir áramót, en talan gildir líka á næsta ári.' : `Það er um ${perWeek < 1 ? 'ein æfing eða færri' : String(Math.round(perWeek * 10) / 10).replace('.', ',') + ' æfingar'} á viku til áramóta.`}
+          {ok ? paceText(n, done) : ''}
         </div>
         <button className="btn btn-primary btn-block" style={{ marginTop: 14 }} disabled={!ok || busy}>Vista</button>
         {me.year_goal != null && <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 10 }} disabled={busy} onClick={() => save(null)}>Láta appið velja</button>}

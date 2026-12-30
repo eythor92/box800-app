@@ -5,12 +5,11 @@ import GoalSheet from '../components/GoalSheet'
 import { Icon } from '../components/Icon'
 import ClassSheet from '../components/ClassSheet'
 import PromoCard from '../components/PromoCard'
-import { addDays, dayKey, dayStart, DAYS_SHORT, hhmm, mondayOf, parseLines, relDay, today } from '../util'
+import { addDays, dayKey, dayStart, DAYS_SHORT, hhmm, mondayOf, paceText, parseLines, relDay, today } from '../util'
 import { kg } from '../score'
 import { useNow } from '../kiosk/shared'
 
 const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000]
-const MONTHS_LONG = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember']
 
 export default function Home() {
   const { me } = useApp()
@@ -36,9 +35,7 @@ export default function Home() {
   const year = t.slice(0, 4)
   const inYear = (att ?? []).filter((a) => dayKey(new Date(a.starts_at)).startsWith(year)).length
 
-  // Tölur
-  const month = t.slice(0, 7)
-  const inMonth = (att ?? []).filter((a) => dayKey(new Date(a.starts_at)).startsWith(month)).length
+  // Markmið: það sem iðkandi setti sér, annars næsti áfangi
   const auto = MILESTONES.find((m) => m > inYear) ?? inYear + 500
   const goal = me.year_goal ?? auto
   const [goalOpen, setGoalOpen] = useState(false)
@@ -60,28 +57,23 @@ export default function Home() {
           <div><b>{inYear}</b><span>{inYear % 10 === 1 && inYear % 100 !== 11 ? 'æfing' : 'æfingar'} á árinu</span></div>
           <Icon name="flame" size={40} color={inYear ? 'var(--warn)' : 'var(--muted)'} />
         </div>
-          <div className="h-week">
-            {DAYS_SHORT.map((d, i) => {
-              const k = addDays(week, i), done = attendedDays.has(k), booked = bookedDays.has(k) && k >= t
-              return (
-                <button key={k} onClick={() => nav('/timatafla')} className={`${done ? 'done' : booked ? 'booked' : ''}${k === t ? ' today' : ''}`}
-                  aria-label={`${d}${done ? ', mætt' : booked ? ', bókað' : ''}`}>
-                  {done ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6"><path d="M5 12l5 5L20 7" /></svg> : d[0]}
-                </button>
-              )
-            })}
-          </div>
-      </section>
-
-      {/* Tölur */}
-      <section className="h-stats">
-        <div><span>Í {MONTHS_LONG[Number(month.slice(5)) - 1]}</span><b>{inMonth}</b><small>tímar</small></div>
-        <button onClick={() => setGoalOpen(true)} aria-label={`Markmið ársins: ${goal} æfingar. Breyta`}>
-          <span>Markmið <Icon name="edit" size={13} /></span><b>{goal}</b><small>{inYear >= goal ? 'Náð! 🎉' : `vantar ${goal - inYear}`}</small>
+        <button className="h-goal" onClick={() => setGoalOpen(true)} aria-label={`Markmið ársins: ${goal} æfingar. Breyta`}>
+          <span className="h-goal-top"><span>{me.year_goal ? 'Markmið' : 'Næsti áfangi'} <b>{goal}</b><Icon name="edit" size={14} /></span><span>{inYear >= goal ? 'Náð!' : `${goal - inYear} eftir`}</span></span>
+          <span className="h-goal-bar"><i style={{ width: `${Math.min(100, (inYear / goal) * 100)}%` }} /></span>
+          {att && <small>{me.year_goal ? paceText(goal, inYear) : 'Settu þér markmið fyrir árið'}</small>}
         </button>
+        <div className="h-week">
+          {DAYS_SHORT.map((d, i) => {
+            const k = addDays(week, i), done = attendedDays.has(k), booked = bookedDays.has(k) && k >= t
+            return (
+              <button key={k} onClick={() => nav('/timatafla')} className={`${done ? 'done' : booked ? 'booked' : ''}${k === t ? ' today' : ''}`}
+                aria-label={`${d}${done ? ', mætt' : booked ? ', bókað' : ''}`}>
+                {done ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6"><path d="M5 12l5 5L20 7" /></svg> : d[0]}
+              </button>
+            )
+          })}
+        </div>
       </section>
-
-
 
       {/* Kynningar frá samstarfsaðilum */}
       {(promos ?? []).map((p) => <div key={p.id} style={{ padding: '14px 16px 0' }}><PromoCard p={p} /></div>)}
