@@ -25,7 +25,8 @@ export default function AdminWorkouts() {
   const week = mondayOf(day)
   const { data: programs } = useData((a) => a.programs(), [], 'programs')
   const { data: movements, reload: reloadMov } = useData((a) => a.movements())
-  const { data: workouts } = useData((a) => a.workouts(addDays(week, -7), addDays(week, 13)), [week])
+  const { data: wks, loading } = useData((a) => a.workouts(addDays(week, -7), addDays(week, 13)), [week], 'ritill')
+  const workouts = loading ? undefined : wks // aldrei bjóða „Byrja að skrifa“ fyrr en ljóst er hvort æfing er til
   const prog = pid ?? programs?.[0]?.id ?? null
   const ctx = { programs: programs ?? [], movements: movements ?? [], workouts: workouts ?? [], reloadMov }
   const step = view === 'day' ? 1 : 7
@@ -140,13 +141,13 @@ export function DayEditor({ prog, day, compact, programs, movements, workouts, r
     } catch (e) { toast(errMsg(e)) } finally { setSaving(false) }
   }
 
-  const status = dirty ? ['Óvistað', 'var(--warn-bg)', 'var(--warn)'] : !saved ? ['Vantar', 'var(--error-bg)', 'var(--error-text)'] : saved.status === 'published' && saved.publish_at && +new Date(saved.publish_at) > Date.now() ? ['Birtist síðar', 'var(--warn-bg)', 'var(--warn)'] : saved.status === 'published' ? ['Birt', 'var(--ok-bg)', 'var(--ok)'] : ['Drög', 'var(--hover)', 'var(--text-3)']
+  const status = dirty ? ['Óvistað', 'var(--warn-bg)', 'var(--warn)'] : !workouts ? ['Sæki…', 'var(--hover)', 'var(--text-3)'] : !saved ? ['Vantar', 'var(--error-bg)', 'var(--error-text)'] : saved.status === 'published' && saved.publish_at && +new Date(saved.publish_at) > Date.now() ? ['Birtist síðar', 'var(--warn-bg)', 'var(--warn)'] : saved.status === 'published' ? ['Birt', 'var(--ok-bg)', 'var(--ok)'] : ['Drög', 'var(--hover)', 'var(--text-3)']
   const p = programs?.find((x) => x.id === prog)
 
   const body = (
     <>
             {w.components.length === 0 && (
-              <div className="empty" style={{ marginTop: 18 }}>Engin æfing komin fyrir þennan dag.
+              !workouts ? <div className="spinner" /> : <div className="empty" style={{ marginTop: 18 }}>Engin æfing komin fyrir þennan dag.
                 <div className="row" style={{ justifyContent: 'center', marginTop: 14, flexWrap: 'wrap' }}>
                   <button className="btn btn-primary" onClick={() => add({ type: 'metcon', title: cap1(dayLabel(day, true).split(' ')[0]), body: '', scoring: 'Hak (lokið)', scaling: 'Engin' })}>Byrja að skrifa</button>
                   <button className="btn btn-ghost" onClick={() => setChooser(true)}>Lyfta eða annað</button>
