@@ -456,7 +456,7 @@ a { color: var(--accent); }
 .h-week button.booked { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
 .h-week button.done { background: var(--accent); color: var(--accent-ink); }
 .h-week button.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--warn); }
-.h-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 16px 0; }
+.h-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 16px 0; }
 .h-stats div { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line-2); border-radius: var(--r); padding: 12px; }
 .h-stats span { display: block; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
 .h-stats b { display: block; font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1.05; margin-top: 4px; }

@@ -37,7 +37,6 @@ export default function Home() {
   const inYear = (att ?? []).filter((a) => dayKey(new Date(a.starts_at)).startsWith(year)).length
 
   // Tölur
-  const total = att?.length ?? 0
   const month = t.slice(0, 7)
   const inMonth = (att ?? []).filter((a) => dayKey(new Date(a.starts_at)).startsWith(month)).length
   const auto = MILESTONES.find((m) => m > inYear) ?? inYear + 500
@@ -77,7 +76,6 @@ export default function Home() {
       {/* Tölur */}
       <section className="h-stats">
         <div><span>Í {MONTHS_LONG[Number(month.slice(5)) - 1]}</span><b>{inMonth}</b><small>tímar</small></div>
-        <div><span>Samtals</span><b>{total}</b><small>tímar</small></div>
         <button onClick={() => setGoalOpen(true)} aria-label={`Markmið ársins: ${goal} æfingar. Breyta`}>
           <span>Markmið <Icon name="edit" size={13} /></span><b>{goal}</b><small>{inYear >= goal ? 'Náð! 🎉' : `vantar ${goal - inYear}`}</small>
         </button>
