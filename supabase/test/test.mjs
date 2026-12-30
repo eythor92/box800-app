@@ -441,5 +441,37 @@ ok((await q(`select profile_id from push_subs where endpoint like '%/a1'`))[0].p
 await db.exec('alter table net.sent rename to sent_x'); await q(`insert into notifications (profile_id, title) values ($1, 'bilun')`, [nK.pid]);
 ok((await q(`select count(*)::int n from notifications where title = 'bilun'`))[0].n === 1, 'Sími: bilun í sendingu stoppar ekki tilkynninguna'); await db.exec('alter table net.sent_x rename to sent');
 
+// Póstur af biðlista
+for (let i = 0; i < 2; i++) await db.exec(fs.readFileSync(new URL('028_bidlisti_postur.sql', dir), 'utf8'));
+{
+  await as('');
+  const pid = (await q(`select id from programs where name = 'Hreysti'`))[0].id;
+  const mk = async (n, m, g) => (await q(`insert into profiles (full_name, email, gender) values ($1, $2, $3) returning id`, [n, m, g]))[0].id;
+  const [A, B, C] = [await mk('Anna A', 'a@t.is', 'kona'), await mk('Birkir B', 'b@t.is', 'karl'), await mk('Cara C', null, null)];
+  for (const x of [A, B, C]) await q(`insert into memberships (profile_id, plan) values ($1, 'Mánaðarkort')`, [x]);
+  const cl = async () => (await q(`insert into classes (program_id, starts_at, ends_at, cap) values ($1, now() + interval '2 days', now() + interval '2 days 1 hour', 1) returning id`, [pid]))[0].id;
+  const mails = async () => q(`select body from net.sent where url like '%resend%' order by id`);
+  const k = await cl();
+  await q(`insert into bookings (class_id, profile_id, status, waitlist_at) values ($1,$2,'booked',null),($1,$3,'waitlist',now()),($1,$4,'waitlist',now() + interval '1 second')`, [k, A, B, C]);
+  await as(U.eythor); let n = (await mails()).length;
+  await q(`select cancel_booking($1, $2)`, [k, A]);
+  let m = await mails();
+  ok(m.length === n + 1 && m.at(-1).body.to[0] === 'b@t.is' && /^Þú fékkst pláss: Hreysti/.test(m.at(-1).body.subject) && m.at(-1).body.text.startsWith('Sæll Birkir') && /skráður í tímann/.test(m.at(-1).body.text), 'Biðlistapóstur: sá fremsti fær póst þegar hann dettur inn');
+  console.log('   ', m.at(-1).body.subject);
+  fs.writeFileSync('/tmp/bidlisti.html', m.at(-1).body.html);
+  n = m.length; await q(`select cancel_booking($1, $2)`, [k, B]);
+  ok((await mails()).length === n && (await q(`select status from bookings where class_id = $1 and profile_id = $2`, [k, C]))[0].status === 'booked', 'Biðlistapóstur: enginn póstur ef netfang vantar, en plássið fæst');
+  await q(`update settings set waitlist_mode = 'all'`); const k2b = await cl();
+  await q(`insert into bookings (class_id, profile_id, status, waitlist_at) values ($1,$2,'booked',null),($1,$3,'waitlist',now())`, [k2b, C, B]);
+  await q(`select cancel_booking($1, $2)`, [k2b, C]); m = await mails();
+  ok(m.length === n + 1 && /^Laust pláss/.test(m.at(-1).body.subject), 'Biðlistapóstur: allir látnir vita ef stillt er á það');
+  await q(`update settings set waitlist_mode = 'auto'`);
+  await as(''); const k3 = await cl(); await db.exec('alter table net.sent rename to sent_x');
+  await q(`insert into bookings (class_id, profile_id, status, waitlist_at) values ($1,$2,'booked',null),($1,$3,'waitlist',now())`, [k3, A, B]);
+  await as(U.eythor); await q(`select cancel_booking($1, $2)`, [k3, A]);
+  ok((await q(`select status from bookings where class_id = $1 and profile_id = $2`, [k3, B]))[0].status === 'booked', 'Biðlistapóstur: bilun í pósti stoppar ekki biðlistann');
+  await db.exec('alter table net.sent_x rename to sent');
+}
+
 console.log(fails ? `\n${fails} próf féllu` : '\nÖll próf stóðust');
 process.exit(fails ? 1 : 0);
