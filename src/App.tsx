@@ -48,7 +48,7 @@ export default function App() {
     const p = s ? await a.myProfile() : null
     try { if (s && sessionStorage.getItem('box800-recovery')) setRecovery(true) } catch { /* */ }
     if (p) setAccess(await a.hasAccess().catch(() => true))
-    setMe(p)
+    setMe((old) => (old && p && JSON.stringify(old) === JSON.stringify(p) ? old : p))
   }, [])
 
   useEffect(() => {
@@ -71,6 +71,16 @@ export default function App() {
     if (!api || !me) return
     return api.subscribe(() => setTick((t) => t + 1))
   }, [api, me])
+
+  // Sækja nýjustu gögn strax þegar appið er opnað aftur eða dregið er niður efst á síðu
+  useEffect(() => {
+    if (!api) return
+    const pull = () => { setTick((t) => t + 1); loadMe(api).catch(() => undefined) }
+    const back = () => { if (document.visibilityState === 'visible') pull() }
+    window.addEventListener('box800-pull', pull)
+    document.addEventListener('visibilitychange', back)
+    return () => { window.removeEventListener('box800-pull', pull); document.removeEventListener('visibilitychange', back) }
+  }, [api, loadMe])
 
   // Án áskriftar: athuga reglulega hvort áskrift sé komin inn
   useEffect(() => {

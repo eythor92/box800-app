@@ -315,3 +315,8 @@ input[type="date"].input::-webkit-date-and-time-value { text-align: left; margin
 .h-goal-top { display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); } .h-goal-top b { color: var(--text); font-size: 16px; } .h-goal-top svg { margin-left: 6px; vertical-align: -1px; }
 .h-goal-bar { display: block; height: 8px; margin: 10px 0; border-radius: 9px; background: var(--line-2); overflow: hidden; } .h-goal-bar i { display: block; height: 100%; min-width: 0; border-radius: 9px; background: var(--accent); transition: width .4s; }
 .h-goal small { font-size: 14px; color: var(--text-3); }
+
+/* Draga niður til að sækja það nýjasta */
+@media (pointer: coarse) { html { overscroll-behavior-y: none; } }
+.ptr { position: fixed; z-index: 45; top: calc(env(safe-area-inset-top) + 34px); left: 50%; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 99px; background: var(--accent); color: var(--accent-ink); opacity: 0; transform: translate(-50%, 0); pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.ptr.back { transition: transform .25s ease, opacity .25s ease; } .ptr.spin svg { animation: ptr .7s linear infinite; } @keyframes ptr { to { transform: rotate(360deg); } }

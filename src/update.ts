@@ -35,5 +35,7 @@ export function installUpdates() {
       apply(); check()
     })
     setInterval(check, 30 * 60000)
+    // Dregið niður: notandinn er að biðja um það nýjasta, svo ný útgáfa má koma strax
+    window.addEventListener('box800-pull', () => { shownAt = Date.now(); lastUse = 0; apply(); check() })
   }).catch(() => undefined)
 }

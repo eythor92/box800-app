@@ -14,6 +14,9 @@ interface Ctx {
 export const AppCtx = createContext<Ctx>(null as never)
 export const useApp = () => useContext(AppCtx)
 
+/** Óbreytt gögn halda sömu tilvísun, svo form sem verið er að fylla út núllstillast ekki við sjálfvirka uppfærslu */
+const same = (a: unknown, b: unknown) => a !== undefined && JSON.stringify(a) === JSON.stringify(b)
+
 /** Síðustu gögn í minni, svo síður birtist strax þegar flakkað er á milli. Bundið við notandann og hverfur þegar appinu er lokað. */
 const seen = new Map<string, unknown>()
 
@@ -28,8 +31,8 @@ export function useData<T>(load: (api: Api) => Promise<T>, deps: unknown[] = [],
   const ref = useRef(load); ref.current = load
   useEffect(() => {
     let live = true
-    if (key && seen.has(key)) { setData(seen.get(key) as T); setGot(key) }
-    ref.current(api).then((d) => { if (key) seen.set(key, d); if (live) { setData(d); setGot(key); setError(null) } }, (e) => live && setError(String(e?.message ?? e)))
+    if (key && seen.has(key)) { setData((old) => (same(old, seen.get(key)) ? old : seen.get(key) as T)); setGot(key) }
+    ref.current(api).then((d) => { if (key) seen.set(key, d); if (live) { setData((old) => (same(old, d) ? old : d)); setGot(key); setError(null) } }, (e) => live && setError(String(e?.message ?? e)))
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, tick, n, ...deps])

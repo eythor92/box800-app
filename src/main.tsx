@@ -14,11 +14,13 @@ import './modern.css'
 import App from './App'
 import { installSheetDrag } from './sheetDrag'
 import { installTheme } from './theme'
+import { installPull } from './pull'
 import { installUpdates } from './update'
 
 installTheme()
 installSheetDrag()
 installUpdates()
+installPull()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
