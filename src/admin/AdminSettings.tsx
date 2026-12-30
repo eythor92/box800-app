@@ -9,6 +9,7 @@ function t(m: number) { const x = ((m % 1440) + 1440) % 1440; return `${Math.flo
 export default function AdminSettings() {
   const { api, toast, refresh } = useApp()
   const { data } = useData((a) => a.settings())
+  const { data: programs, reload } = useData((a) => a.programs())
   const [s, setS] = useState<Settings | null>(null)
   useEffect(() => { if (data) setS(data) }, [data])
   if (!s) return <div className="spinner" />
@@ -92,6 +93,21 @@ export default function AdminSettings() {
               </div>
             )}
           </section>
+          {programs?.[0]?.members_only !== undefined && (
+            <section className="a-card">
+              <h2 style={{ margin: 0, fontSize: 17 }}>Námskeið aðeins fyrir skráða</h2>
+              <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>Tíminn sést á tímatöflunni hjá öllum, en aðeins þau sem eru með áskrift á námskeiðið geta bókað og séð æfingarnar. Vistast um leið.</div>
+              <div style={{ marginTop: 8 }}>
+                {(programs ?? []).map((p) => (
+                  <div key={p.id} className="row" style={{ minHeight: 50, gap: 12 }}>
+                    <span className="dot" style={{ background: p.color }} /><span className="grow">{p.name}</span>
+                    <button className="switch" role="switch" aria-checked={!!p.members_only} aria-label={`${p.name}: aðeins fyrir skráða`}
+                      onClick={async () => { try { await api.setProgramLock(p.id, !p.members_only); reload() } catch (e) { toast(errMsg(e)) } }} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
           <div><button className="btn btn-primary" onClick={async () => { try { await api.saveSettings(s); toast('Bókunarstillingar vistaðar'); refresh() } catch (e) { toast(errMsg(e)) } }}>Vista stillingar</button></div>
         </div>
 

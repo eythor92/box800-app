@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import type { ClassRow } from '../api'
 import { useApp, useData } from '../ctx'
 import { Avatar, Icon } from './Icon'
+import { useLocked } from '../locked'
+import { BUY_URL } from '../pages/NoAccess'
 import { bookingOpensAt, kyn, cap1, dayKey, dayLabel, errMsg, hhmm, shortTime, whenText } from '../util'
 
 export function classState(c: ClassRow) {
@@ -27,6 +29,7 @@ export default function ClassSheet({ c, onClose }: { c: ClassRow; onClose: () =>
   const { data: settings } = useData((a) => a.settings())
   const opensAt = settings ? bookingOpensAt(c.starts_at, settings) : null
   const notOpen = !!opensAt && opensAt > new Date() && !c.my_status
+  const locked = useLocked().has(c.program_id) && !c.my_status
   const title = `${c.program}: ${hhmm(c.starts_at)}`
 
   let btn = 'Bóka', kind = 'btn-primary', note = '', noteCls = ''
@@ -34,9 +37,10 @@ export default function ClassSheet({ c, onClose }: { c: ClassRow; onClose: () =>
   else if (st.past) { btn = st.booked ? 'Þú mættir í þennan tíma' : 'Tíminn er liðinn'; kind = 'btn-ghost' }
   else if (st.booked) { btn = 'Afbóka'; kind = 'btn-ghost'; }
   else if (st.waiting) { btn = 'Fara af biðlista'; kind = 'btn-ghost'; note = `Þú ert nr. ${c.my_position} á biðlista. Ef einhver afbókar færðu plássið sjálfkrafa og tilkynningu.` }
+  else if (locked) { btn = 'Aðeins fyrir skráða'; kind = 'btn-ghost'; note = `${c.program} er námskeið. Til að bóka þarftu að vera ${kyn(me.gender, 'skráð', 'skráður')} á það.` }
   else if (notOpen) { btn = 'Bókanir ekki opnar'; kind = 'btn-ghost'; note = `Bókanir opna ${whenText(opensAt!.toISOString()).replace('Í dag', 'í dag').replace('Á morgun', 'á morgun')}.` }
   else if (st.full) { btn = 'Fara á biðlista'; note = `Tíminn er fullur${c.waiting ? ` og ${c.waiting} á biðlista` : ''}. Þú færð plássið sjálfkrafa ef einhver afbókar.` }
-  const disabled = c.cancelled || st.past || notOpen
+  const disabled = c.cancelled || st.past || notOpen || locked
 
   async function act() {
     setBusy(true)
@@ -77,7 +81,7 @@ export default function ClassSheet({ c, onClose }: { c: ClassRow; onClose: () =>
           <Avatar src={c.coach_avatar} name={c.coach_name ?? '?'} size={44} /><span style={{ color: 'var(--accent)', fontWeight: 600 }}>{c.coach_name ?? 'Ekki ákveðið'}</span>
         </div>
         <div className="cs-row"><Icon name="pin" size={22} /><span>BOX800 · Eyravegur 57, Selfossi</span></div>
-        <button className="cs-go" onClick={() => { onClose(); nav(`/aefing?p=${c.program_id}&d=${dayKey(d)}`) }}>Skoða æfinguna<Icon name="dumb" size={22} /></button>
+        {!locked && <button className="cs-go" onClick={() => { onClose(); nav(`/aefing?p=${c.program_id}&d=${dayKey(d)}`) }}>Skoða æfinguna<Icon name="dumb" size={22} /></button>}
 
         <div className="cs-att">
           <span>Skráðir</span><Icon name="people" size={20} /><b>{people?.length ?? c.booked} | {c.cap}</b>
@@ -111,6 +115,7 @@ export default function ClassSheet({ c, onClose }: { c: ClassRow; onClose: () =>
           {note && <div className={noteCls || 'stat'} style={{ marginBottom: 10, fontSize: 14, fontWeight: 600 }}>{note}</div>}
           {meIn?.checked_in && !st.past && <div className="stat" style={{ marginBottom: 10, fontWeight: 700, color: 'var(--ok)' }}>Þú ert {kyn(me.gender, 'skráð', 'skráður')} inn. Góða æfingu!</div>}
           <button className={`btn ${st.booked || st.waiting ? 'btn-outline' : kind} btn-block`} style={{ height: 52 }} disabled={disabled || busy} onClick={act}>{busy ? 'Augnablik…' : btn}</button>
+          {locked && !st.past && !c.cancelled && <a className="btn btn-primary btn-block" style={{ height: 52, marginTop: 10 }} href={BUY_URL} target="_blank" rel="noreferrer">Skoða námskeið</a>}
           {canSignIn && <button className="btn btn-primary btn-block" style={{ height: 52, marginTop: 10 }} disabled={busy} onClick={signIn}>Skrá mig inn</button>}
         </div>
       </div>

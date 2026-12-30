@@ -5,10 +5,12 @@ import { Avatar, Icon } from '../components/Icon'
 import ProgPicker from '../components/ProgPicker'
 import ClassSheet, { classState } from '../components/ClassSheet'
 import { addDays, dayKey, dayStart, DAYS_SHORT, minutesBetween, mondayOf, parseDay, shortTime, today } from '../util'
+import { useLocked } from '../locked'
 import { useSwipeDays } from '../swipe'
 
 export function ClassRowView({ c, onOpen }: { c: ClassRow; onOpen: () => void }) {
   const st = classState(c)
+  const locked = useLocked().has(c.program_id) && !c.my_status
   return (
     <button className={`class-row${st.past && !st.booked ? ' past' : ''}`} onClick={onOpen}>
       <div className="time"><b>{shortTime(c.starts_at)}</b><span>{minutesBetween(c.starts_at, c.ends_at)} mín</span></div>
@@ -17,7 +19,7 @@ export function ClassRowView({ c, onOpen }: { c: ClassRow; onOpen: () => void })
           {c.color && c.color !== '#c0c7d1' && <span className="dot" style={{ background: c.color }} />}
           <span className="name ellipsis">{c.program}</span>
         </div>
-        <div className="meta"><Icon name="people" size={18} />{c.booked} | {c.cap}{c.waiting && !st.past ? `  ·  ${c.waiting} á biðlista` : ''}</div>
+        <div className="meta"><Icon name="people" size={18} />{c.booked} | {c.cap}{c.waiting && !st.past ? `  ·  ${c.waiting} á biðlista` : ''}{locked && !st.past ? '  ·  Aðeins skráðir' : ''}</div>
       </div>
       {st.badge ? <span className={`badge ${st.badge.cls}`}>{st.badge.text}</span> : <Avatar src={c.coach_avatar} name={c.coach_name ?? '?'} />}
     </button>

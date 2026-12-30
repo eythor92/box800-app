@@ -58,7 +58,7 @@ export default function WorkoutView({ coach = false }: { coach?: boolean }) {
   useSwipeDays(() => setDay((d) => addDays(d, 1)), () => setDay((d) => addDays(d, -1)))
   const [prog, setProg] = useState<number | null>(params.get('p') ? Number(params.get('p')) : null)
   const week = mondayOf(day)
-  const { data: programs } = useData((a) => a.programs(), [], 'programs')
+  const { data: programs } = useData((a) => (coach ? a.programs() : a.myPrograms()), [coach], 'myprograms')
   const { data: workouts, loading } = useData((a) => a.workouts(week, addDays(week, 6)), [week], 'workouts')
   const pid = prog ?? programs?.[0]?.id ?? null
   const p = programs?.find((x) => x.id === pid)

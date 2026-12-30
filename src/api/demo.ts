@@ -21,6 +21,7 @@ import linkSql from '../../supabase/migrations/021_tilkynningar_hlekkir.sql?raw'
 import coachSql from '../../supabase/migrations/023_taka_thjalfara_ut.sql?raw'
 import reviewSql from '../../supabase/migrations/024_yfirferd.sql?raw'
 import goalSql from '../../supabase/migrations/025_markmid.sql?raw'
+import courseSql from '../../supabase/migrations/026_namskeid.sql?raw'
 import demoSql from '../../supabase/demo/demo_seed.sql?raw'
 import type { Api, Profile, Settings, Workout } from './types'
 
@@ -62,6 +63,7 @@ export async function demoApi(): Promise<Api> {
   await db.exec(coachSql)
   await db.exec(reviewSql)
   await db.exec(goalSql)
+  await db.exec(courseSql)
   await db.exec(demoSql)
 
   const demoBlobs = new Map<string, string>()
@@ -122,13 +124,15 @@ export async function demoApi(): Promise<Api> {
     updateProgramCap: async (id, cap) => { await write(`update programs set default_cap = $2 where id = $1`, [id, cap]) },
     workouts: (from, to) => rows<Workout>(
       `select id, program_id, to_char(day, 'YYYY-MM-DD') as day, components, status, publish_mode, publish_at from workouts
-       where day between $1 and $2 and (is_staff() or (status = 'published' and publish_at <= now()))`, [from, to]),
+       where day between $1 and $2 and (is_staff() or (status = 'published' and publish_at <= now() and sees_program(program_id, day)))`, [from, to]),
     saveWorkout: async (w) => {
       await write(`insert into workouts (program_id, day, components, status, publish_mode) values ($1, $2, $3, $4, $5)
         on conflict (program_id, day) do update set components = excluded.components, status = excluded.status, publish_mode = excluded.publish_mode`,
         [w.program_id, w.day, JSON.stringify(w.components), w.status, w.publish_mode])
     },
     settings: () => one<Settings>(`select * from settings where id = 1`),
+    myPrograms: () => rows(`select * from my_programs()`),
+    setProgramLock: async (id, on) => { await write(`update programs set members_only = $2 where id = $1`, [id, on]) },
     saveSettings: async (s) => {
       await write(`update settings set auto_cancel_stop=$13, open_mode=$10, open_days=$11, open_time=$12, open_minutes=$1, close_minutes=$2, cancel_minutes=$3, waitlist_on=$4, waitlist_mode=$5,
         waitlist_limit=$6, auto_cancel_on=$7, auto_cancel_minutes=$8, auto_cancel_min=$9 where id = 1`,

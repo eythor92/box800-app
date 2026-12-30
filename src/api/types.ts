@@ -55,7 +55,11 @@ export interface RosterRow {
   plan: string | null
 }
 
-export interface Program { id: number; name: string; color: string; default_cap: number; sort: number }
+export interface Program {
+  id: number; name: string; color: string; default_cap: number; sort: number
+  /** Námskeið: aðeins skráðir bóka og sjá æfingar (undefined = uppfærsla 026 ekki komin) */
+  members_only?: boolean
+}
 
 export type ComponentType = 'metcon' | 'header' | 'lift' | 'video' | 'image'
 export interface WorkoutComponent {
@@ -195,6 +199,9 @@ export interface Api {
   kioskSignIn(classId: number, profileId: string): Promise<void>
   staff(): Promise<Profile[]>
   programs(): Promise<Program[]>
+  /** Námskeið sem innskráður notandi sér æfingar fyrir */
+  myPrograms(): Promise<Program[]>
+  setProgramLock(id: number, on: boolean): Promise<void>
   updateProgramCap(id: number, cap: number): Promise<void>
   workouts(from: string, to: string): Promise<Workout[]>
   saveWorkout(w: Workout): Promise<void>

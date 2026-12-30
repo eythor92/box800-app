@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { authMsg } from '../util'
-import type { Api, Profile, PtVideo, Workout, WorkoutComponent, MemberRow } from './types'
+import type { Api, Profile, PtVideo, Workout, WorkoutComponent, MemberRow, Program } from './types'
 
 export function supabaseApi(url: string, key: string): Api {
   // Hlekkir úr tölvupósti (staðfesting, nýtt lykilorð) koma með #access_token=… í slóðinni.
@@ -106,6 +106,11 @@ export function supabaseApi(url: string, key: string): Api {
       return must(await sb.from('profiles').select('*').in('role', ['coach', 'owner']).order('full_name')) as Profile[]
     },
     async programs() { return must(await sb.from('programs').select('*').eq('active', true).order('sort')) },
+    async myPrograms() {
+      const r = await sb.rpc('my_programs')
+      return r.error ? this.programs() : (r.data as Program[]) // 026 ekki komin: sýna öll
+    },
+    async setProgramLock(id, on) { must(await sb.from('programs').update({ members_only: on }).eq('id', id)) },
     async updateProgramCap(id, cap) { must(await sb.from('programs').update({ default_cap: cap }).eq('id', id)) },
     async workouts(from, to) {
       return must(await sb.from('workouts').select('*').gte('day', from).lte('day', to))

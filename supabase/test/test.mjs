@@ -391,5 +391,27 @@ await as(yu[0].a); await q(`update profiles set year_goal = 120 where id = $1`, 
 ok((await q(`select year_goal from profiles where id = $1`, [yu[0].pid]))[0].year_goal === 120, 'Markmið: iðkandi stillir sitt eigið');
 await expectErr(() => q(`update profiles set year_goal = 0 where id = $1`, [yu[0].pid]), 'year_goal', 'Markmið: núll er ekki leyfilegt');
 
+// Námskeið aðeins fyrir skráða
+await as(''); for (let i = 0; i < 2; i++) await db.exec(fs.readFileSync(new URL('026_namskeid.sql', dir), 'utf8'));
+const mkU = async (n, plan) => { const a = crypto.randomUUID(); await as(''); await q(`insert into auth.users (id, email) values ($1, $2)`, [a, n + '@nam.is']); const p = (await q(`select id from profiles where auth_id = $1`, [a]))[0].id; if (plan) await q(`insert into memberships (profile_id, plan) values ($1, $2)`, [p, plan]); return { a, pid: p }; };
+const nA = await mkU('almennur', '1 mánuður'), nK = await mkU('karl', 'Karlahreysti 3 mánuðir'), nB = await mkU('barn', 'Unglingastyrkur (önn)'), nF = await mkU('foreldri', '1 mánuður');
+await q(`update profiles set guardian_id = $1 where id = $2`, [nF.pid, nB.pid]);
+await q(`delete from workouts where day = current_date`);
+await q(`insert into workouts (program_id, day, components, status, publish_mode) select id, current_date, '[]', 'published', 'now' from programs`);
+const seesN = async (u) => { await as(u.a); await db.exec('set role authenticated'); try { return (await q(`select p.name from workouts w join programs p on p.id = w.program_id where w.day = current_date order by p.sort`)).map((x) => x.name); } finally { await db.exec('reset role'); } };
+await as(''); await db.exec('grant usage on schema public, auth to authenticated; grant select on workouts, programs to authenticated; grant execute on all functions in schema auth to authenticated');
+const COURSE = ['Karlahreysti', 'Konuhreysti', 'Mömmuhreysti', 'Mömmugrunnur', 'Unglingastyrkur'];
+const sA = await seesN(nA);
+ok(sA.includes('Hreysti') && !sA.some((n) => COURSE.includes(n)), 'Námskeið: almenn áskrift sér Hreysti en ekki námskeiðin (' + sA.join(', ') + ')');
+const sK = await seesN(nK); ok(sK.includes('Karlahreysti') && !sK.includes('Konuhreysti'), 'Námskeið: karl sér Karlahreysti en ekki Konuhreysti');
+ok((await seesN(nF)).includes('Unglingastyrkur'), 'Námskeið: foreldri sér æfingar barnsins');
+ok((await seesN({ a: U.eythor })).length >= 9, 'Námskeið: eigandi sér allt');
+await as(nA.a); ok(!(await q(`select name from my_programs()`)).some((x) => COURSE.includes(x.name)), 'Námskeið: vallistinn sýnir ekki námskeiðin');
+await as(''); const kc = async (h) => (await q(`insert into classes (program_id, starts_at, ends_at, cap) select id, now() + make_interval(hours => $1), now() + make_interval(hours => $1 + 1), 10 from programs where name = 'Karlahreysti' returning id`, [h]))[0].id;
+await q(`update settings set open_mode = 'relative', open_minutes = 100000`); const k2 = await kc(54);
+await as(nA.a); await expectErr(() => q(`select book_class($1)`, [k2]), 'aðeins fyrir þau sem eru skráð', 'Námskeið: almenn áskrift bókar ekki námskeið');
+await as(nK.a); ok((await q(`select book_class($1) r`, [k2]))[0].r === 'booked', 'Námskeið: skráður bókar');
+await as(U.eythor); ok((await q(`select book_class($1, $2) r`, [k2, nA.pid]))[0].r === 'booked', 'Námskeið: þjálfari getur bætt við');
+
 console.log(fails ? `\n${fails} próf féllu` : '\nÖll próf stóðust');
 process.exit(fails ? 1 : 0);
