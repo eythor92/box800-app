@@ -23,10 +23,10 @@ const EMPTY = (): PromoInput => ({ partner: '', title: '', body: '', code: '', u
 
 function stateOf(p: PromoAdmin): [string, string] {
   const t = today()
-  if (!p.active) return ['ÓVIRK', 'badge-grey']
-  if (p.starts_on > t) return ['HEFST ' + dayLabel(p.starts_on).toUpperCase(), 'badge-outline']
-  if (p.ends_on && p.ends_on < t) return ['LOKIÐ', 'badge-grey']
-  return ['Í GANGI', 'badge-ok']
+  if (!p.active) return ['Óvirk', 'badge-grey']
+  if (p.starts_on > t) return ['Hefst ' + dayLabel(p.starts_on), 'badge-outline']
+  if (p.ends_on && p.ends_on < t) return ['Lokið', 'badge-grey']
+  return ['Í gangi', 'badge-ok']
 }
 
 /** Samstarf: kynningar frá samstarfsaðilum á forsíðu appsins */
@@ -114,7 +114,7 @@ export default function AdminPromos() {
             <h2 style={{ marginTop: 0 }}>{ed.id ? 'Breyta kynningu' : 'Ný kynning'}</h2>
             <div className="promo-admin">
               <div>
-                <div className="muted" style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.12em', marginBottom: 8 }}>SVONA LÍTUR HÚN ÚT</div>
+                <div className="muted" style={{ fontSize: 14, marginBottom: 8 }}>Svona lítur hún út</div>
                 <PromoCard preview p={{ id: 0, partner: ed.partner || 'Samstarfsaðili', title: ed.title || 'Fyrirsögn', body: ed.body, code: ed.code ? ed.code.toUpperCase() : null, url: ed.url, logo_url: ed.logo_url }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

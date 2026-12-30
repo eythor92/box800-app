@@ -14,7 +14,7 @@
 :is(.m-shell, .a-shell, .auth) .m-nav a.active { background: none; color: var(--hi); }
 
 /* Fletir */
-:is(.m-shell, .a-shell, .auth) .card, :is(.m-shell, .a-shell, .auth) .stat, :is(.m-shell, .a-shell, .auth) .workout-box, :is(.m-shell, .a-shell, .auth) .h-punch, :is(.m-shell, .a-shell, .auth) .ptv, :is(.m-shell, .a-shell, .auth) .promo, :is(.m-shell, .a-shell, .auth) .h-lift, :is(.m-shell, .a-shell, .auth) .h-wod, :is(.m-shell, .a-shell, .auth) .lb-link { border: 0; border-radius: 20px; background: var(--soft); }
+:is(.m-shell, .a-shell, .auth) .card, :is(.m-shell, .a-shell, .auth) .stat, :is(.m-shell, .a-shell, .auth) .workout-box, :is(.m-shell, .a-shell, .auth) .h-punch, :is(.m-shell, .a-shell, .auth) .ptv, :is(.m-shell, .a-shell, .auth) .h-lift, :is(.m-shell, .a-shell, .auth) .h-wod, :is(.m-shell, .a-shell, .auth) .lb-link { border: 0; border-radius: 20px; background: var(--soft); }
 :is(.m-shell, .a-shell, .auth) .empty { border: 0; border-radius: 20px; background: var(--soft); color: var(--muted); font-size: 15px; }
 :is(.m-shell, .a-shell, .auth) .workout-box { overflow: hidden; }
 :is(.m-shell, .a-shell, .auth) .sheet { border: 0; border-radius: 28px 28px 0 0; }
@@ -336,3 +336,25 @@ input[type="date"].input::-webkit-date-and-time-value { text-align: left; margin
 .cst-row i { display: block; height: 5px; margin-top: 7px; border-radius: 9px; background: var(--soft-2); overflow: hidden; } .cst-row u { display: block; height: 100%; border-radius: 9px; background: var(--accent); }
 .cst-row .n { text-align: right; } .cst-row .n b { font-size: 18px; } .cst-row .n small { display: block; font-size: 12px; color: var(--muted); }
 .ins-grid { align-items: start; }
+
+/* Samstarf: gjafamiði í lit samstarfsaðilans */
+.tkt { position: relative; color: var(--pi); filter: drop-shadow(0 8px 22px rgba(0,0,0,.22)); }
+.tkt-main, .tkt-stub { background: var(--p); }
+/* Hálfhringir í hliðunum þar sem miðinn er rifinn af */
+.tkt-main { position: relative; overflow: hidden; padding: 18px 20px 20px; border-radius: 26px 26px 0 0; -webkit-mask: radial-gradient(circle 11px at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; }
+.tkt-main:last-child { border-radius: 26px; -webkit-mask: none; mask: none; }
+.tkt-stub { position: relative; margin-top: -1px; padding: 16px 14px 14px; border-radius: 0 0 26px 26px; -webkit-mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; }
+.tkt-stub::before { content: ''; position: absolute; top: 0; left: 20px; right: 20px; border-top: 2px dashed color-mix(in srgb, var(--pi) 35%, transparent); }
+.tkt-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; font-size: 13px; font-weight: 600; } .tkt-head > span:last-child { opacity: .75; text-align: right; } .tkt-head b { font-size: 20px; }
+.tkt-logo { display: grid; place-items: center; height: 56px; padding: 8px 12px; border-radius: 14px; background: #fff; } .tkt-logo img { display: block; max-width: 130px; max-height: 40px; object-fit: contain; }
+.tkt-logo.solid { height: auto; margin: -6px 0 0 -10px; padding: 0; background: none; border-radius: 0; } .tkt-logo.solid img { max-width: 170px; max-height: 76px; }
+.tkt-pct { display: flex; align-items: flex-start; font-family: var(--display); font-weight: 800; font-size: 104px; line-height: .8; letter-spacing: -.02em; } .tkt-pct sup { margin: 2px 0 0 4px; font-size: 46px; line-height: .9; }
+.tkt-deal { display: flex; align-items: flex-end; gap: 12px; margin-top: 14px; } .tkt-deal .tkt-title { margin: 0; min-width: 0; }
+.tkt-title { margin-top: 12px; font-size: 21px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; } .tkt-title::first-letter { text-transform: uppercase; } .tkt-title.big { font-size: 32px; margin-top: 18px; }
+.tkt-body { margin-top: 10px; font-size: 15px; line-height: 1.45; opacity: .8; white-space: pre-wrap; }
+.tkt-code { width: 100%; min-height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-radius: 18px; background: color-mix(in srgb, var(--pi) 10%, transparent); color: inherit; text-align: left; }
+.tkt-code span { font-size: 22px; font-weight: 800; letter-spacing: .06em; line-height: 1.15; } .tkt-code small { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0; opacity: .7; } .tkt-code em { font-style: normal; font-size: 15px; font-weight: 700; }
+.tkt-go { display: grid; place-items: center; min-height: 50px; margin-top: 8px; border-radius: 99px; background: var(--pi); color: var(--p); font-size: 16px; font-weight: 700; text-decoration: none; }
+/* Ljós rennur einu sinni yfir miðann þegar hann birtist */
+.tkt-main::after { content: ''; position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 44%, rgba(255,255,255,.38) 50%, transparent 56%); transform: translateX(-70%); animation: tkt 1.5s .6s ease-out 1 both; pointer-events: none; } @keyframes tkt { to { transform: translateX(70%); } }
+@media (prefers-reduced-motion: reduce) { .tkt-main::after { display: none; } }
