@@ -67,6 +67,9 @@ export default function App() {
     return off
   }, [api, loadMe])
 
+  // Biðja tækið að geyma gögnin varanlega, svo innskráningin hverfi ekki þegar pláss er af skornum skammti
+  useEffect(() => { if (me) navigator.storage?.persist?.().catch(() => undefined) }, [!!me]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!api || !me) return
     return api.subscribe(() => setTick((t) => t + 1))

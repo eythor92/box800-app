@@ -65,7 +65,8 @@ export function supabaseApi(url: string, key: string): Api {
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
       if (error) throw new Error(authMsg(error.message))
     },
-    async signOut() { await sb.auth.signOut() },
+    // Aðeins þetta tæki; aðrir símar og stöðvarskjárinn haldast innskráðir
+    async signOut() { await sb.auth.signOut({ scope: 'local' }) },
 
     async myProfile() {
       const id = await uid()
