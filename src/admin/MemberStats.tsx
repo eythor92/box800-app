@@ -2,9 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../ctx'
 import { Avatar, Icon } from '../components/Icon'
+import Pager, { PAGE } from '../components/Pager'
 import { dayKey, DAYS_SHORT, relDay, shortTime, today, weekdayIdx } from '../util'
-
-const PAGE = 25
 
 /** Mæting hvers iðkanda á tímabili: fjöldi, uppáhaldstími og síðasta mæting */
 export default function MemberStats({ from, to }: { from: string; to: string }) {
@@ -67,13 +66,7 @@ export default function MemberStats({ from, to }: { from: string; to: string }) 
               <b>{r.n}</b>
             </button>
           ))}
-          {pages > 1 && (
-            <div className="row" style={{ justifyContent: 'space-between', marginTop: 14 }}>
-              <button className="btn btn-ghost btn-sm" disabled={page === 0} onClick={() => go(page - 1)} aria-label="Fyrri 25"><Icon name="back" size={18} />Fyrri</button>
-              <span className="muted" style={{ fontSize: 14 }}>{page * PAGE + 1}–{Math.min(found.length, (page + 1) * PAGE)} af {found.length}</span>
-              <button className="btn btn-ghost btn-sm" disabled={page === pages - 1} onClick={() => go(page + 1)} aria-label="Næstu 25">Næstu<Icon name="next" size={18} /></button>
-            </div>
-          )}
+          <Pager page={page} total={found.length} onPage={go} />
         </>
       )}
     </section>

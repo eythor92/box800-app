@@ -176,7 +176,7 @@
   .t-mem .mrow > :nth-child(1) { grid-area: 1 / 1; } .t-mem .mrow > :nth-child(6) { grid-area: 1 / 2 / 3; }
   .t-mem .mrow > :nth-child(2) { grid-area: 2 / 1; padding-left: 52px; color: var(--muted); font-size: 14px; }
   .t-mem .mrow > :nth-child(3) { grid-area: 3 / 1; padding-left: 52px; color: var(--muted); font-size: 14px; }
-  .t-mem .mrow > :nth-child(3)::before { content: 'Gildir til: '; }
+  .t-mem .mrow > .ends::before { content: 'Gildir til: '; }
   .t-mem .mrow > :nth-child(4), .t-mem .mrow > :nth-child(5) { display: none; }
   .t-cls .tr:not(.muted) { grid-template-columns: 54px minmax(0, 1fr) auto !important; gap: 8px 10px; }
   .t-cls .tr > :nth-child(3) { grid-area: 2 / 2 / 3 / 4; font-size: 14px; margin-top: -8px; } .t-cls .tr > :nth-child(4) { grid-area: 1 / 3; }

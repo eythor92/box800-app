@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { MemberRow } from '../api'
 import { useApp, useData } from '../ctx'
 import { Avatar, Icon } from '../components/Icon'
+import Pager, { PAGE } from '../components/Pager'
 import { dayKey, dateYear, errMsg, relDay, today, addDays } from '../util'
 
 type Tab = 'nosub' | 'app' | 'active' | 'new' | 'expiring' | 'inactive' | 'suspended' | 'staff' | 'all'
@@ -26,14 +27,18 @@ export default function AdminMembers() {
   // Leit og flipi haldast þegar farið er inn á prófíl og til baka
   const [tab, setTabRaw] = useState<Tab>(() => { try { return (sessionStorage.getItem('box800-members-tab') as Tab) || 'active' } catch { return 'active' } })
   const [q, setQRaw] = useState(() => { try { return sessionStorage.getItem('box800-members-q') ?? '' } catch { return '' } })
-  const setTab = (t: Tab) => { setTabRaw(t); try { sessionStorage.setItem('box800-members-tab', t) } catch { /* */ } }
-  const setQ = (v: string) => { setQRaw(v); try { sessionStorage.setItem('box800-members-q', v) } catch { /* */ } }
+  const [pageNo, setPageRaw] = useState(() => { try { return Number(sessionStorage.getItem('box800-members-page')) || 0 } catch { return 0 } })
+  const setPage = (n: number) => { setPageRaw(n); try { sessionStorage.setItem('box800-members-page', String(n)) } catch { /* */ } }
+  const listTop = useRef<HTMLDivElement>(null)
+  const setTab = (t: Tab) => { setPage(0); setTabRaw(t); try { sessionStorage.setItem('box800-members-tab', t) } catch { /* */ } }
+  const setQ = (v: string) => { setPage(0); setQRaw(v); try { sessionStorage.setItem('box800-members-q', v) } catch { /* */ } }
   const nav = useNavigate()
   const [nw, setNw] = useState<null | { first: string; last: string; email: string; phone: string; kt: string; note: string; child: boolean }>(null)
 
-  const rows = useMemo(() => (data ?? []).map((m) => ({ ...m, st: statusOf(m) })), [data])
+  const rows = useMemo(() => (data ?? []).map((m) => ({ ...m, st: statusOf(m) })).sort((a, b) => (a.full_name || a.email || '').localeCompare(b.full_name || b.email || '', 'is')), [data])
   const inTab = (st: Tab, t: Tab, role?: string, login?: boolean) => t === 'all' || (t === 'app' ? !!login : t === 'staff' ? role !== 'member' : t === 'active' ? st !== 'inactive' && st !== 'suspended' && st !== 'nosub' : st === t)
   const shown = rows.filter((m) => (q ? true : inTab(m.st, tab, m.role, m.has_login)) && (!q || `${m.full_name} ${m.email} ${m.phone}`.toLowerCase().includes(q.toLowerCase())))
+  const page = Math.min(pageNo, Math.max(0, Math.ceil(shown.length / PAGE) - 1))
   const tabs: [Tab, string][] = [['active', 'Virkir'], ['nosub', 'Vantar áskrift'], ['app', 'Komnir í appið'], ['new', 'Nýir'], ['expiring', 'Áskrift að renna út'], ['staff', 'Starfsfólk'], ['suspended', 'Í bið'], ['inactive', 'Óvirkir'], ['all', 'Allir']]
   const flag: Record<string, [string, string, string]> = { new: ['Nýr', 'var(--ok-bg)', 'var(--ok)'], expiring: ['Rennur út', 'var(--warn-bg)', 'var(--warn)'], nosub: ['Vantar áskrift', 'var(--warn-bg)', 'var(--warn)'], inactive: ['Óvirkur', 'var(--hover)', 'var(--muted)'], suspended: ['Í bið', 'var(--warn-bg)', 'var(--warn)'] }
   const cols = 'minmax(0,2fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 100px 44px'
@@ -84,11 +89,11 @@ export default function AdminMembers() {
       </div>
       {q && data && <div className="muted" style={{ fontSize: 14, marginTop: 10, paddingLeft: 4 }}>{shown.length} af {rows.length} iðkendum. Leitað er í öllum, líka óvirkum.</div>}
       {error && <div className="error" style={{ marginTop: 16 }}>{error}</div>}
-      <div className="a-table t-mem" style={{ marginTop: 16 }}>
+      <div className="a-table t-mem" ref={listTop} style={{ marginTop: 16, scrollMarginTop: 'calc(env(safe-area-inset-top) + 80px)' }}>
         <div className="a-wide" style={{ minWidth: 860 }}>
           <div className="thead" style={{ gridTemplateColumns: cols }}><div>Nafn</div><div>Áskrift</div><div>Gildir til</div><div>Síðast mætt</div><div>30 dagar</div><div /></div>
           {!data && !error && <div className="spinner" />}
-          {shown.map((m) => {
+          {shown.slice(page * PAGE, (page + 1) * PAGE).map((m) => {
             const f = flag[m.st]
             return (
               <button key={m.id} className={'tr mrow' + (m.plan ? '' : ' noplan')} style={{ gridTemplateColumns: cols, width: '100%', textAlign: 'left' }} onClick={() => nav('/stjorn/idkendur/' + m.id)}>
@@ -104,7 +109,7 @@ export default function AdminMembers() {
                   </div>
                 </div>
                 <div>{m.plan ?? '—'}</div>
-                <div style={{ color: m.st === 'expiring' ? 'var(--warn)' : undefined }}>{m.ends_on ? dateYear(m.ends_on) : m.plan ? 'Endurnýjast' : '—'}</div>
+                <div className={m.ends_on ? 'ends' : undefined} style={{ color: m.st === 'expiring' ? 'var(--warn)' : undefined }}>{m.ends_on ? dateYear(m.ends_on) : m.plan ? 'Endurnýjast' : '—'}</div>
                 <div style={{ color: 'var(--text-3)' }}>{m.last_class ? relDay(m.last_class) : '—'}</div>
                 <div style={{ fontWeight: 700 }}>{m.visits_30}</div>
                 <Icon name="next" size={18} color="var(--muted)" />
@@ -114,6 +119,7 @@ export default function AdminMembers() {
           {data && shown.length === 0 && <div className="tr muted">Enginn iðkandi passar við leitina.</div>}
         </div>
       </div>
+      <Pager page={page} total={shown.length} onPage={(n) => { setPage(n); requestAnimationFrame(() => listTop.current?.scrollIntoView({ block: 'start' })) }} />
 
       {nw && (
         <>
