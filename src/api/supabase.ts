@@ -148,6 +148,17 @@ export function supabaseApi(url: string, key: string): Api {
       const me = await rpc<string>('me')
       return must(await sb.from('notifications').select('*').eq('profile_id', me).order('created_at', { ascending: false }).limit(40))
     },
+    async visitLog(f, t) {
+      const from = f + 'T00:00:00Z', end = new Date(+new Date(t + 'T00:00:00Z') + 864e5).toISOString(), now = new Date().toISOString()
+      const page = (i: number, count?: 'exact') => sb.from('bookings').select('profile_id, classes!inner(program_id, starts_at)', { count })
+        .eq('status', 'booked').is('classes.cancelled_at', null).gte('classes.starts_at', from).lt('classes.starts_at', end < now ? end : now).order('id').range(i, i + 999)
+      const first = await page(0, 'exact')
+      if (first.error) throw new Error(first.error.message)
+      // Supabase skilar mest 1000 línum í einu
+      const rest = await Promise.all(Array.from({ length: Math.max(0, Math.ceil((first.count ?? 0) / 1000) - 1) }, (_, k) => page((k + 1) * 1000)))
+      return [first, ...rest].flatMap((r) => must(r) as unknown as { profile_id: string; classes: { program_id: number; starts_at: string } }[])
+        .map((r) => ({ profile_id: r.profile_id, program_id: r.classes.program_id, starts_at: r.classes.starts_at }))
+    },
     insights: (f, t) => rpc('insights', { p_from: f, p_to: t }),
     async insightsSummary(f, t) { const r = await rpc<{ visits: number; active_members: number; no_shows: number; prs: number; classes: number }[]>('insights_summary', { p_from: f, p_to: t }); return r?.[0] ?? null },
     noShowCount: (id) => rpc('no_show_count', { p_profile: id }),

@@ -4,6 +4,7 @@ import { useData } from '../ctx'
 import { Avatar } from '../components/Icon'
 import { addDays, dateYear, today } from '../util'
 import ClassStats from './ClassStats'
+import MemberStats from './MemberStats'
 
 type Preset = '30' | '90' | 'year' | 'month' | 'all' | 'custom'
 
@@ -25,11 +26,10 @@ export default function AdminInsights() {
   })()
   const { data: rows } = useData((a) => a.insights(range.from, range.to), [range.from, range.to])
   const { data: sum } = useData((a) => a.insightsSummary(range.from, range.to), [range.from, range.to])
-  const list = (k: 'attend' | 'noshow' | 'pr') => (rows ?? []).filter((r) => r.kind === k)
+  const list = (k: 'noshow' | 'pr') => (rows ?? []).filter((r) => r.kind === k)
 
   const presets: [Preset, string][] = [['30', 'Síðustu 30 dagar'], ['month', 'Þessi mánuður'], ['90', 'Síðustu 90 dagar'], ['year', 'Þetta ár'], ['all', 'Frá upphafi'], ['custom', 'Velja tímabil']]
-  const cards: ['attend' | 'noshow' | 'pr', string, string, string][] = [
-    ['attend', 'Mæta oftast', 'tímar', 'var(--ok)'],
+  const cards: ['noshow' | 'pr', string, string, string][] = [
     ['noshow', 'Skrópa oftast', 'sinnum', 'var(--warn)'],
     ['pr', 'Flest PR', 'PR', 'var(--warn)'],
   ]
@@ -62,6 +62,7 @@ export default function AdminInsights() {
 
       <h2 className="cst-title">Iðkendur</h2>
       <div className="ins-grid">
+        <MemberStats from={range.from} to={range.to} />
         {cards.map(([k, title, unit, color]) => (
           <section key={k} className="a-card">
             <h2 className="mp-h" style={{ marginTop: 0 }}>{title}</h2>

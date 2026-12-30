@@ -154,6 +154,8 @@ export async function demoApi(): Promise<Api> {
     searchProfiles: (q) => rows<Profile>(`select * from profiles where full_name ilike $1 order by full_name limit 8`, ['%' + q + '%']),
     myAttendance: () => rows(`select * from my_attendance()`),
     notifications: () => rows(`select * from notifications where profile_id = me() order by created_at desc limit 40`),
+    visitLog: (f, t) => rows(`select b.profile_id, c.program_id, c.starts_at from bookings b join classes c on c.id = b.class_id
+      where b.status = 'booked' and c.cancelled_at is null and c.starts_at < now() and c.starts_at >= $1::date and c.starts_at < $2::date + 1`, [f, t]),
     insights: (f, t) => rows(`select * from insights($1, $2)`, [f, t]),
     insightsSummary: (f, t) => one(`select * from insights_summary($1, $2)`, [f, t]),
     noShowCount: (id) => one<{ n: number }>(`select no_show_count($1) n`, [id]).then((r) => Number(r?.n ?? 0)),

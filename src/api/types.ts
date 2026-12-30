@@ -238,6 +238,8 @@ export interface Api {
   uploadPromoLogo(img: Blob): Promise<string>
   // innsýn (aðeins eigandi)
   insights(from: string, to: string): Promise<{ kind: 'attend' | 'noshow' | 'pr'; profile_id: string; full_name: string; avatar_url: string | null; n: number }[]>
+  /** Ein lína fyrir hverja mætingu á tímabili (aðeins eigandi) */
+  visitLog(from: string, to: string): Promise<{ profile_id: string; program_id: number; starts_at: string }[]>
   insightsSummary(from: string, to: string): Promise<{ visits: number; active_members: number; no_shows: number; prs: number; classes: number } | null>
   subscribe(cb: () => void): () => void
   // skor og árangur
