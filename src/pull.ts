@@ -11,14 +11,21 @@ export function installPull() {
   document.body.appendChild(el)
 
   let on = false, active = false, busy = false, x0 = 0, y0 = 0, pull = 0
+  let page: HTMLElement | null = null // efnið sem færist niður með fingrinum
   const show = (y: number, spin = false) => {
     el.classList.toggle('spin', spin)
-    el.style.transform = `translate(-50%, ${y}px)`
-    el.style.opacity = String(Math.min(1, y / 40))
-    const svg = el.firstElementChild as SVGElement
-    svg.style.transform = spin ? '' : `rotate(${y * 3.2}deg)`
+    el.style.transform = `translate(-50%, ${y / 2 - 21}px) scale(${Math.min(1, 0.5 + y / 100)})`
+    el.style.opacity = String(Math.max(0, Math.min(1, (y - 18) / 30)))
+    ;(el.firstElementChild as SVGElement).style.transform = spin ? '' : `rotate(${y * 3.2}deg)`
+    if (page) page.style.transform = y ? `translateY(${y}px)` : ''
   }
-  const hide = () => { el.classList.add('back'); show(0); setTimeout(() => el.classList.remove('back'), 260) }
+  const glide = (y: number, spin = false) => {
+    el.classList.add('back'); if (page) page.style.transition = 'transform .25s ease'
+    show(y, spin)
+    const pg = page
+    setTimeout(() => { el.classList.remove('back'); if (pg) pg.style.transition = '' }, 260)
+  }
+  const hide = () => glide(0)
 
   // Er eitthvað undir fingrinum sem er sjálft skrollað niður?
   const scrolledInside = (n: HTMLElement | null) => { for (; n && n !== document.body; n = n.parentElement) if (n.scrollTop > 0) return true; return false }
@@ -28,6 +35,7 @@ export function installPull() {
     on = !busy && e.touches.length === 1 && window.scrollY <= 0
       && !document.querySelector('.sheet, .modal, .drawer, .a-side.open, .wc-pop, .kp, .auth')
       && !t.closest('input, textarea, select, [data-nodrag]') && !scrolledInside(t)
+    if (active && !busy) hide() // öryggi: fyrra strok endaði aldrei
     active = false; pull = 0; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY
   }, { passive: true })
 
@@ -38,6 +46,9 @@ export function installPull() {
       if (dy < -4 || dx > 12) { on = false; return }
       if (dy < 10 || window.scrollY > 0) return
       active = true
+      page = document.querySelector<HTMLElement>('.m-content, .a-main')
+      // merkið situr rétt undir hausnum, í bilinu sem opnast
+      el.style.top = Math.max(0, document.querySelector('.m-top, .a-top')?.getBoundingClientRect().bottom ?? 0) + 'px'
     }
     pull = Math.min(110, Math.max(0, dy - 10) * 0.55)
     show(pull)
@@ -48,12 +59,15 @@ export function installPull() {
     if (!on) return
     on = false
     if (!active) return
+    active = false
     if (pull < NEED) { hide(); return }
     busy = true
-    el.classList.add('back'); show(56, true)
+    glide(60, true)
     window.dispatchEvent(new Event('box800-pull'))
     setTimeout(() => { busy = false; hide() }, 900)
   }
   document.addEventListener('touchend', end)
-  document.addEventListener('touchcancel', () => { if (active) hide(); on = false; active = false })
+  const stop = () => { if (active) hide(); on = false; active = false }
+  document.addEventListener('touchcancel', stop)
+  document.addEventListener('visibilitychange', stop)
 }

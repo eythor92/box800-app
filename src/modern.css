@@ -318,5 +318,5 @@ input[type="date"].input::-webkit-date-and-time-value { text-align: left; margin
 
 /* Draga niður til að sækja það nýjasta */
 @media (pointer: coarse) { html { overscroll-behavior-y: none; } }
-.ptr { position: fixed; z-index: 45; top: calc(env(safe-area-inset-top) + 34px); left: 50%; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 99px; background: var(--accent); color: var(--accent-ink); opacity: 0; transform: translate(-50%, 0); pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.ptr { position: fixed; z-index: 15; top: 0; left: 50%; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 99px; background: var(--accent); color: var(--accent-ink); opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
 .ptr.back { transition: transform .25s ease, opacity .25s ease; } .ptr.spin svg { animation: ptr .7s linear infinite; } @keyframes ptr { to { transform: rotate(360deg); } }
