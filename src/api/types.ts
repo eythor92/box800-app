@@ -171,7 +171,7 @@ export interface Api {
   session(): Promise<string | null>
   onAuthChange(cb: () => void): () => void
   signIn(email: string, password: string): Promise<void>
-  signUp(email: string, password: string, fullName: string): Promise<'confirm' | 'ok'>
+  signUp(email: string, password: string, fullName: string, extra?: { birth_date?: string; gender?: string }): Promise<'confirm' | 'ok'>
   resetPassword(email: string): Promise<void>
   updatePassword(password: string): Promise<void>
   signOut(): Promise<void>

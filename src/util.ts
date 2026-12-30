@@ -35,6 +35,11 @@ export function dayLabel(key: string, long = false): string {
   const w = weekdayIdx(key)
   return (long ? DAYS_LONG[w] : DAYS_SHORT[w].toLowerCase() + '.') + ' ' + d.getUTCDate() + '. ' + MONTHS[d.getUTCMonth()]
 }
+/** „29. des. 2027“ – fyrir lokadaga, þar sem ártalið skiptir máli */
+export function dateYear(key: string): string {
+  const d = parseDay(key)
+  return d.getUTCDate() + '. ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear()
+}
 export function relDay(iso: string): string {
   const k = dayKey(new Date(iso)), t = today()
   if (k === t) return 'Í dag'

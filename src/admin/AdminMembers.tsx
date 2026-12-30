@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import type { MemberRow } from '../api'
 import { useApp, useData } from '../ctx'
 import { Avatar, Icon } from '../components/Icon'
-import { dayKey, dayLabel, errMsg, relDay, today, addDays } from '../util'
+import { dayKey, dateYear, errMsg, relDay, today, addDays } from '../util'
 
 type Tab = 'nosub' | 'app' | 'active' | 'new' | 'expiring' | 'inactive' | 'suspended' | 'staff' | 'all'
 
@@ -104,7 +104,7 @@ export default function AdminMembers() {
                   </div>
                 </div>
                 <div>{m.plan ?? '—'}</div>
-                <div style={{ color: m.st === 'expiring' ? 'var(--warn)' : undefined }}>{m.ends_on ? dayLabel(m.ends_on) : m.plan ? 'Endurnýjast' : '—'}</div>
+                <div style={{ color: m.st === 'expiring' ? 'var(--warn)' : undefined }}>{m.ends_on ? dateYear(m.ends_on) : m.plan ? 'Endurnýjast' : '—'}</div>
                 <div style={{ color: 'var(--text-3)' }}>{m.last_class ? relDay(m.last_class) : '—'}</div>
                 <div style={{ fontWeight: 700 }}>{m.visits_30}</div>
                 <Icon name="next" size={18} color="var(--muted)" />

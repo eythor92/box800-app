@@ -52,9 +52,9 @@ export function supabaseApi(url: string, key: string): Api {
       const { error } = await sb.auth.signInWithPassword({ email, password })
       if (error) throw new Error(authMsg(error.message))
     },
-    async signUp(email, password, fullName) {
+    async signUp(email, password, fullName, extra) {
       const { data, error } = await sb.auth.signUp({
-        email, password, options: { data: { full_name: fullName }, emailRedirectTo: location.origin + location.pathname },
+        email, password, options: { data: { full_name: fullName, ...extra }, emailRedirectTo: location.origin + location.pathname },
       })
       if (error) throw new Error(authMsg(error.message))
       // Supabase segir ekki frá því ef netfangið er þegar til, en skilar þá tómum lista
@@ -72,7 +72,19 @@ export function supabaseApi(url: string, key: string): Api {
       if (!id) return null
       const r = await sb.from('profiles').select('*').eq('auth_id', id).maybeSingle()
       if (r.error) throw new Error(r.error.message)
-      if (r.data) return r.data as Profile
+      if (r.data) {
+        const p = r.data as Profile
+        // Fæðingardagur og kyn úr nýskráningu fara í prófílinn við fyrstu innskráningu (aldrei yfir það sem er þegar skráð)
+        const meta = (await sb.auth.getSession()).data.session?.user.user_metadata ?? {}
+        if (meta.birth_date || meta.gender) {
+          const patch: Partial<Profile> = {}
+          if (meta.birth_date && !p.birth_date) patch.birth_date = meta.birth_date
+          if (meta.gender && !p.gender) patch.gender = meta.gender
+          const u = Object.keys(patch).length ? await sb.from('profiles').update(patch).eq('id', p.id) : { error: null }
+          if (!u.error) { Object.assign(p, patch); await sb.auth.updateUser({ data: { birth_date: null, gender: null } }).catch(() => undefined) }
+        }
+        return p
+      }
       // Innskráð/ur en enginn prófíll (t.d. var eytt): stofna eða tengja aftur
       await sb.rpc('ensure_profile')
       const r2 = await sb.from('profiles').select('*').eq('auth_id', id).maybeSingle()

@@ -302,3 +302,17 @@
 .auth-card { gap: 16px; } .auth-card h1 { font-family: inherit; text-transform: none; font-size: 28px !important; font-weight: 700; letter-spacing: -.02em; margin-bottom: 6px !important; }
 .auth .input { height: 54px; } .auth .btn-block[type="submit"] { margin-top: 6px; }
 @media (max-width: 700px) { .t-mem .noplan > :nth-child(2), .t-mem .noplan > :nth-child(3) { display: none; } .t-mem .noplan > :nth-child(6) { grid-area: 1 / 2; } }
+
+/* Dagsetningarreitir: iPhone gerir þá annars breiðari en dálkinn */
+input[type="date"].input { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; text-align: left; }
+input[type="date"].input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.field { min-width: 0; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; } .two .input { padding: 0 12px; }
+.a-shell .mp-tabs { display: flex; margin-top: 18px; overflow-x: auto; border-bottom: 0; gap: 6px; scrollbar-width: none; } .a-shell .mp-tab { flex-shrink: 0; padding: 0 16px; min-height: 42px; border: 0; border-radius: 99px; background: var(--soft-2); font-size: 15px; font-weight: 600; } .a-shell .mp-tab.on { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 700px) {
+  .a-shell .mp-tabs { margin-left: -16px; margin-right: -16px; padding: 0 16px; }
+  .a-shell .t-ms { background: none; border-radius: 0; } .t-ms .thead { display: none; }
+  .t-ms .tr { grid-template-columns: 1fr 1fr !important; gap: 12px; border: 0; border-radius: 18px; background: var(--soft-2); padding: 16px; margin-top: 10px; }
+  .t-ms .tr > :first-child, .t-ms .tr > :last-child { grid-column: 1 / -1; } .t-ms .tr > :last-child { justify-content: space-between; }
+  .t-ms [data-l]::before { content: attr(data-l); display: block; font-size: 13px; color: var(--muted); } .t-ms .btn-ghost { background: var(--soft); }
+}

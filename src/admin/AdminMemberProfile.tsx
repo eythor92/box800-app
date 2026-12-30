@@ -4,7 +4,7 @@ import type { Profile, Role } from '../api'
 import { useApp, useData } from '../ctx'
 import { Icon } from '../components/Icon'
 import AvatarUpload from '../components/AvatarUpload'
-import { addDays, cap1, dayKey, dayLabel, dayStart, errMsg, hhmm, kyn, relDay, today } from '../util'
+import { addDays, cap1, dayKey, dateYear, dayLabel, dayStart, errMsg, hhmm, kyn, relDay, today } from '../util'
 import { kg } from '../score'
 import { PLAN_GROUPS, findPlan, planEnd } from '../plans'
 import PtPlanner from './PtPlanner'
@@ -139,7 +139,7 @@ export default function AdminMemberProfile() {
         {p.note && <div className="stat" style={{ gridColumn: '1 / -1' }}><span className="label">Athugasemd fyrir þjálfara</span><div>{p.note}</div></div>}
       </section>
 
-      <div className="row" style={{ gap: 0, marginTop: 22, borderBottom: '1px solid var(--line-2)', overflowX: 'auto' }}>
+      <div className="mp-tabs" role="group" aria-label="Flipar">
         {tabs.map(([t, l]) => <button key={t} className={`mp-tab${tab === t ? ' on' : ''}`} onClick={() => setTab(t)}>{l}</button>)}
       </div>
 
@@ -208,30 +208,9 @@ export default function AdminMemberProfile() {
             <div className="muted" style={{ fontSize: 14 }}>Greiðslur fara í gegnum Abler. Þangað til Abler er tengt skráir þú áskriftina hér, svo iðkandinn geti bókað.</div>
             <button className="btn btn-primary btn-sm" onClick={() => setNm({ plan: '', starts_on: today(), ends_on: '', other: false })}>+ Áskrift</button>
           </div>
-          {nm && (
-            <form className="stat" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 110px auto', gap: 10, alignItems: 'end', marginBottom: 12 }}
-              onSubmit={async (e) => { e.preventDefault(); if (!nm.plan.trim()) { toast('Nafn áskriftar vantar'); return } try { await api.addMembership({ profile_id: id, plan: nm.plan.trim(), starts_on: nm.starts_on, ends_on: nm.ends_on || null, punches: nm.punches ? Number(nm.punches) : null }); toast('Áskrift skráð'); setNm(null); refresh() } catch (er) { toast(errMsg(er)) } }}>
-              <label className="field"><span>Áskrift</span>
-                {nm.other
-                  ? <input className="input" value={nm.plan} onChange={(e) => setNm({ ...nm, plan: e.target.value })} placeholder="Skrifaðu nafn áskriftar" autoFocus />
-                  : <select className="select" value={nm.plan} autoFocus onChange={(e) => {
-                      if (e.target.value === '__annad') { setNm({ ...nm, plan: '', other: true }); return }
-                      setNm({ ...nm, plan: e.target.value, ends_on: planEnd(findPlan(e.target.value), nm.starts_on), punches: /10 skipta/i.test(e.target.value) ? '10' : '' })
-                    }}>
-                      <option value="">Veldu áskrift…</option>
-                      {PLAN_GROUPS.map((g) => <optgroup key={g.label} label={g.label}>{g.plans.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}</optgroup>)}
-                      <option value="__annad">Annað (skrifa sjálf/ur)…</option>
-                    </select>}
-              </label>
-              <label className="field"><span>Byrjar</span><input className="input" type="date" value={nm.starts_on} onChange={(e) => setNm({ ...nm, starts_on: e.target.value, ends_on: findPlan(nm.plan) ? planEnd(findPlan(nm.plan), e.target.value) : nm.ends_on })} /></label>
-              <label className="field"><span>Gildir til (autt = endurnýjast)</span><input className="input" type="date" value={nm.ends_on} onChange={(e) => setNm({ ...nm, ends_on: e.target.value })} /></label>
-              <label className="field"><span>Skipti</span><input className="input" type="number" min={1} value={nm.punches ?? ''} onChange={(e) => setNm({ ...nm, punches: e.target.value })} placeholder="Ótakm." /></label>
-              <div className="row"><button type="button" className="btn btn-ghost btn-sm" onClick={() => setNm(null)}>Hætta við</button><button className="btn btn-primary btn-sm">Vista</button></div>
-            </form>
-          )}
           {ms && ms.length === 0 && <div className="empty">Engin áskrift skráð.</div>}
           {ms && ms.length > 0 && (
-            <div className="a-table">
+            <div className="a-table t-ms">
               <div className="thead" style={{ gridTemplateColumns: '2fr 1fr 1fr 1fr' }}><div>Áskrift</div><div>Byrjaði</div><div>Gildir til</div><div>Staða</div></div>
               {ms.map((m) => {
                 const live = m.status === 'active' && (!m.ends_on || m.ends_on >= today())
@@ -259,9 +238,9 @@ export default function AdminMemberProfile() {
                         </form>
                       )}
                     </div>
-                    <div>{dayLabel(m.starts_on)}</div><div>{m.ends_on ? dayLabel(m.ends_on) : 'Endurnýjast'}</div>
-                    <div className="row" style={{ gap: 8 }}><span className={`badge ${live ? 'badge-ok' : 'badge-grey'}`}>{live ? 'VIRK' : 'ÓVIRK'}</span>
-                      {live && <button className="btn btn-ghost btn-sm" onClick={async () => { try { await api.endMembership(m.id); toast('Áskrift stöðvuð'); refresh() } catch (e) { toast(errMsg(e)) } }}>Stöðva</button>}</div>
+                    <div data-l="Byrjaði">{dateYear(m.starts_on)}</div><div data-l="Gildir til">{m.ends_on ? dateYear(m.ends_on) : 'Endurnýjast'}</div>
+                    <div className="row" style={{ gap: 8 }}><span className={`badge ${live ? 'badge-ok' : 'badge-grey'}`}>{live ? 'Virk' : 'Óvirk'}</span>
+                      {live && <button className="btn btn-ghost btn-sm" onClick={async () => { if (!window.confirm(`Stöðva ${m.plan}? Aðgangur með þessari áskrift lokast strax.`)) return; try { await api.endMembership(m.id); toast('Áskrift stöðvuð'); refresh() } catch (e) { toast(errMsg(e)) } }}>Stöðva</button>}</div>
                   </div>
                 )
               })}
@@ -279,7 +258,7 @@ export default function AdminMemberProfile() {
           {(att ?? []).slice(0, 60).map((a) => (
             <div key={a.class_id} className="row" style={{ padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
               <span className="grow"><b>{a.program}</b> · {cap1(dayLabel(dayKey(new Date(a.starts_at))))} kl. {hhmm(a.starts_at)}</span>
-              <span className={`badge ${a.checked_in ? 'badge-ok' : 'badge-grey'}`}>{a.checked_in ? 'MÆTT' : 'BÓKAÐ'}</span>
+              <span className={`badge ${a.checked_in ? 'badge-ok' : 'badge-grey'}`}>{a.checked_in ? 'Mætt' : 'Bókað'}</span>
             </div>
           ))}
         </section>
@@ -301,6 +280,33 @@ export default function AdminMemberProfile() {
         </section>
       )}
 
+      {nm && (
+        <>
+          <button type="button" className="modal-back" aria-label="Loka" onClick={() => setNm(null)} />
+          <form className="modal" role="dialog" aria-label="Ný áskrift" onSubmit={async (e) => { e.preventDefault(); if (!nm.plan.trim()) { toast('Nafn áskriftar vantar'); return } try { await api.addMembership({ profile_id: id, plan: nm.plan.trim(), starts_on: nm.starts_on, ends_on: nm.ends_on || null, punches: nm.punches ? Number(nm.punches) : null }); toast('Áskrift skráð'); setNm(null); refresh() } catch (er) { toast(errMsg(er)) } }}>
+            <div className="row" style={{ justifyContent: 'space-between' }}><h2 className="display" style={{ margin: 0, fontSize: 28 }}>Ný áskrift</h2><button type="button" className="icon-btn" aria-label="Loka" onClick={() => setNm(null)}><Icon name="x" /></button></div>
+              <label className="field" style={{ marginTop: 14 }}><span>Áskrift</span>
+                {nm.other
+                  ? <input className="input" value={nm.plan} onChange={(e) => setNm({ ...nm, plan: e.target.value })} placeholder="Skrifaðu nafn áskriftar" autoFocus />
+                  : <select className="select" value={nm.plan} autoFocus onChange={(e) => {
+                      if (e.target.value === '__annad') { setNm({ ...nm, plan: '', other: true }); return }
+                      setNm({ ...nm, plan: e.target.value, ends_on: planEnd(findPlan(e.target.value), nm.starts_on), punches: /10 skipta/i.test(e.target.value) ? '10' : '' })
+                    }}>
+                      <option value="">Veldu áskrift…</option>
+                      {PLAN_GROUPS.map((g) => <optgroup key={g.label} label={g.label}>{g.plans.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}</optgroup>)}
+                      <option value="__annad">Annað (skrifa sjálf/ur)…</option>
+                    </select>}
+              </label>
+            <div className="two" style={{ marginTop: 14 }}>
+              <label className="field"><span>Byrjar</span><input className="input" type="date" required value={nm.starts_on} onChange={(e) => setNm({ ...nm, starts_on: e.target.value, ends_on: findPlan(nm.plan) ? planEnd(findPlan(nm.plan), e.target.value) : nm.ends_on })} /></label>
+              <label className="field"><span>Gildir til</span><input className="input" type="date" value={nm.ends_on} min={nm.starts_on} onChange={(e) => setNm({ ...nm, ends_on: e.target.value })} /></label>
+            </div>
+            <div className="muted" style={{ fontSize: 14, marginTop: 8 }}>{nm.ends_on ? <>Rennur út eftir {dateYear(nm.ends_on)}. <button type="button" className="link" style={{ fontSize: 14 }} onClick={() => setNm({ ...nm, ends_on: '' })}>Láta endurnýjast</button></> : 'Enginn lokadagur: áskriftin endurnýjast þar til henni er sagt upp.'}</div>
+            {(nm.other || /skipta/i.test(nm.plan)) && <label className="field" style={{ marginTop: 14 }}><span>Fjöldi skipta (autt = ótakmarkað)</span><input className="input" type="number" inputMode="numeric" min={1} value={nm.punches ?? ''} onChange={(e) => setNm({ ...nm, punches: e.target.value })} placeholder="Ótakmarkað" /></label>}
+            <button className="btn btn-primary btn-block" style={{ marginTop: 20 }} disabled={!nm.plan.trim()}>Skrá áskrift</button>
+          </form>
+        </>
+      )}
       {addCls && <AddToClass profileId={id} name={p.full_name} onClose={() => setAddCls(false)} />}
       {confirmOff && (
         <>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Api } from '../api'
 import { errMsg } from '../util'
+import BirthInput, { birthToIso } from '../components/BirthInput'
 
 type Mode = 'login' | 'signup' | 'reset'
 
@@ -9,6 +10,8 @@ export default function Login({ api }: { api: Api }) {
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [name, setName] = useState('')
+  const [birth, setBirth] = useState('')
+  const [gender, setGender] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(() => {
     try { const n = sessionStorage.getItem('box800-auth-notice'); sessionStorage.removeItem('box800-auth-notice'); return n ?? '' } catch { return '' }
@@ -21,7 +24,10 @@ export default function Login({ api }: { api: Api }) {
       if (mode === 'login') await api.signIn(email.trim(), pw)
       else if (mode === 'signup') {
         if (pw.length < 8) throw new Error('Lykilorð þarf að vera a.m.k. 8 stafir')
-        const r = await api.signUp(email.trim(), pw, name.trim())
+        const iso = birthToIso(birth)
+        if (!iso) throw new Error('Athugaðu fæðingardaginn, hann á að vera dd.mm.áááá')
+        if (gender === null) throw new Error('Veldu kyn, eða „Vil ekki segja“')
+        const r = await api.signUp(email.trim(), pw, name.trim(), { birth_date: iso, ...(gender ? { gender } : {}) })
         if (r === 'confirm') { setInfo('Við sendum þér staðfestingarpóst. Smelltu á hlekkinn í honum og skráðu þig svo inn.'); setMode('login') }
       } else {
         await api.resetPassword(email.trim())
@@ -60,6 +66,18 @@ export default function Login({ api }: { api: Api }) {
           <label className="field"><span>Fullt nafn</span>
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
           </label>
+        )}
+        {mode === 'signup' && (
+          <label className="field"><span>Fæðingardagur</span><BirthInput value={birth} onChange={setBirth} required /></label>
+        )}
+        {mode === 'signup' && (
+          <div className="field"><span>Kyn</span>
+            <div className="chips" role="radiogroup" aria-label="Kyn" style={{ flexWrap: 'wrap' }}>
+              {[['kona', 'Kona'], ['karl', 'Karl'], ['annað', 'Annað'], ['', 'Vil ekki segja']].map(([v, l]) => (
+                <button key={l} type="button" role="radio" aria-checked={gender === v} className={'chip' + (gender === v ? ' on' : '')} onClick={() => setGender(v)}>{l}</button>
+              ))}
+            </div>
+          </div>
         )}
         <label className="field"><span>Netfang</span>
           <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required={!api.demo} />
