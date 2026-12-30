@@ -1,6 +1,7 @@
 -- =====================================================================
 -- BOX800 – tölvupóstur af biðlista: þegar iðkandi fær pláss í tíma, og þegar
 -- pláss losnar ef stillt er á „allir fá að vita“. Sent með Resend eins og í 022.
+-- Einnig: hækkað hámark hleypir biðlistanum inn í öllum tímum sem það á við.
 -- Keyrt á eftir 027. Má keyra aftur án skaða.
 -- =====================================================================
 
@@ -57,21 +58,11 @@ exception when others then
   raise warning 'waitlist_email: %', sqlerrm;
 end $$;
 
--- Færist af biðlista í tímann, sjálfkrafa eða af þjálfara. Ekki þegar hann bókar sjálfur eða skráir sig inn á stöðinni.
-create or replace function bookings_waitlist_email() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  if new.checked_in_at is null and new.profile_id is distinct from me() then
-    perform waitlist_email(new.profile_id, new.class_id, 'bidlisti_inn');
-  end if;
-  return new;
-exception when others then return new;
-end $$;
+-- Þegar þjálfari færir einhvern inn fer enginn póstur (fyrri útgáfa sendi líka þá)
 drop trigger if exists bookings_waitlist_email on bookings;
-create trigger bookings_waitlist_email after update of status on bookings
-  for each row when (old.status = 'waitlist' and new.status = 'booked') execute function bookings_waitlist_email();
+drop function if exists bookings_waitlist_email();
 
--- Sama og áður, nema póstur fylgir þegar allir á biðlista fá að vita af plássinu
+-- Sama og áður, nema póstur fylgir þegar einhver færist sjálfkrafa inn eða pláss losnar
 create or replace function promote_waitlist(p_class bigint) returns int
 language plpgsql security definer set search_path = public as $$
 declare
@@ -103,10 +94,53 @@ begin
   loop
     update bookings set status = 'booked', updated_at = now() where id = w.id;
     perform notify(w.profile_id, 'Þú fékkst pláss í ' || class_label(c) || '!', 'Þú varst fyrst(ur) á biðlista. Sjáumst!', p_class);
+    perform waitlist_email(w.profile_id, p_class, 'bidlisti_inn');
     n := n + 1;
   end loop;
   return n;
 end $$;
 
-revoke execute on function waitlist_email(uuid, bigint, text), bookings_waitlist_email(), promote_waitlist(bigint) from public, anon, authenticated;
+-- Hámark hækkað: fremstu á biðlista færast inn í réttri röð. Áður gerðist það bara í þeim tíma sem var opinn,
+-- ekki í hinum tímunum þegar valið var „alla“, og ekki þegar sjálfgefnu hámarki námskeiðs var breytt.
+create or replace function set_class_cap(p_class bigint, p_cap int, p_scope text default 'one') returns int
+language plpgsql security definer set search_path = public as $$
+declare c classes; old int; n int; x record;
+begin
+  if not is_staff() then raise exception 'Aðeins þjálfarar'; end if;
+  if p_cap is null or p_cap < 1 then raise exception 'Hámark verður að vera a.m.k. 1'; end if;
+  select * into c from classes where id = p_class for update;
+  old := class_cap(c);
+  if p_scope = 'all' and c.slot_id is not null then
+    update class_slots set cap = p_cap where id = c.slot_id;
+    update classes set cap = null where slot_id = c.slot_id and starts_at >= c.starts_at;
+  else
+    update classes set cap = p_cap where id = p_class;
+  end if;
+  insert into audit_log (actor_id, action, class_id, detail)
+  values (me(), 'set_cap', p_class, jsonb_build_object('from', old, 'to', p_cap, 'scope', p_scope));
+  n := promote_waitlist(p_class);
+  if p_scope = 'all' and c.slot_id is not null then
+    for x in select k.id from classes k where k.slot_id = c.slot_id and k.id <> p_class and k.starts_at > now() and k.cancelled_at is null
+             and exists (select 1 from bookings b where b.class_id = k.id and b.status = 'waitlist') order by k.starts_at loop
+      n := n + promote_waitlist(x.id);
+    end loop;
+  end if;
+  return n;
+end $$;
+
+create or replace function programs_cap_raised() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare x record;
+begin
+  for x in select k.id from classes k where k.program_id = new.id and k.starts_at > now() and k.cancelled_at is null
+           and exists (select 1 from bookings b where b.class_id = k.id and b.status = 'waitlist') order by k.starts_at loop
+    perform promote_waitlist(x.id);
+  end loop;
+  return new;
+end $$;
+drop trigger if exists programs_cap_raised on programs;
+create trigger programs_cap_raised after update of default_cap on programs
+  for each row when (new.default_cap > old.default_cap) execute function programs_cap_raised();
+
+revoke execute on function waitlist_email(uuid, bigint, text), programs_cap_raised(), promote_waitlist(bigint) from public, anon, authenticated;
 notify pgrst, 'reload schema';

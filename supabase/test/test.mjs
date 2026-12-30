@@ -466,6 +466,30 @@ for (let i = 0; i < 2; i++) await db.exec(fs.readFileSync(new URL('028_bidlisti_
   await q(`select cancel_booking($1, $2)`, [k2b, C]); m = await mails();
   ok(m.length === n + 1 && /^Laust pláss/.test(m.at(-1).body.subject), 'Biðlistapóstur: allir látnir vita ef stillt er á það');
   await q(`update settings set waitlist_mode = 'auto'`);
+  // Þjálfari færir inn af biðlista: enginn póstur
+  await as(''); const ks = await cl(); await q(`update classes set cap = 5 where id = $1`, [ks]);
+  await q(`insert into bookings (class_id, profile_id, status, waitlist_at) values ($1,$2,'waitlist',now())`, [ks, A]);
+  await as(U.eythor); n = (await mails()).length; await q(`select book_class($1, $2)`, [ks, A]);
+  ok((await mails()).length === n && (await q(`select status from bookings where class_id = $1`, [ks]))[0].status === 'booked', 'Biðlistapóstur: enginn póstur þegar þjálfari færir inn');
+
+  // 24 skráðir, 20 á biðlista, hámark hækkað í 32
+  await as(''); const ppl = [];
+  for (let i = 0; i < 44; i++) { const x = await mk('Röð ' + i, 'r' + i + '@t.is', null); ppl.push(x); await q(`insert into memberships (profile_id, plan) values ($1, 'Mánaðarkort')`, [x]); }
+  const slot = (await q(`insert into class_slots (program_id, weekday, start_time, end_time, cap) select program_id, weekday, '03:33', '04:33', 24 from class_slots where program_id = $1 limit 1 returning id`, [pid]))[0].id;
+  const fill = async (days) => { const id = (await q(`insert into classes (program_id, slot_id, starts_at, ends_at) values ($1, $2, now() + make_interval(days => $3), now() + make_interval(days => $3, hours => 1)) returning id`, [pid, slot, days]))[0].id;
+    // sett inn í öfugri röð svo röðin ráðist af tímanum á biðlistanum en ekki númerinu
+    for (let i = 43; i >= 0; i--) await q(`insert into bookings (class_id, profile_id, status, waitlist_at) values ($1, $2, $3, case when $3 = 'waitlist' then now() + make_interval(secs => $4) end)`, [id, ppl[i], i < 24 ? 'booked' : 'waitlist', i]); return id; };
+  const order = async (id) => (await q(`select profile_id, status from bookings where class_id = $1 order by status, waitlist_at`, [id]));
+  const right = async (id) => { const o = await order(id), inn = new Set(o.filter((r) => r.status === 'booked').map((r) => r.profile_id)), w = o.filter((r) => r.status === 'waitlist').map((r) => r.profile_id);
+    return inn.size === 32 && ppl.slice(0, 32).every((x) => inn.has(x)) && w.length === 12 && w.every((x, i) => x === ppl[32 + i]); };
+  const c1 = await fill(3), c2 = await fill(10);
+  await as(U.eythor); n = (await mails()).length;
+  ok((await q(`select set_class_cap($1, 32) r`, [c1]))[0].r === 8 && await right(c1), 'Hámark 24→32: næstu 8 fara inn í réttri röð og 12 halda sinni röð');
+  ok((await mails()).length === n + 8 && (await order(c2)).filter((r) => r.status === 'booked').length === 24, 'Hámark: þeir 8 fá póst og aðrir tímar óbreyttir');
+  ok((await q(`select set_class_cap($1, 32, 'all') r`, [c1]))[0].r === 8 && await right(c2), 'Hámark fyrir alla tímana: biðlistinn færist líka inn í hinum tímunum');
+  await as(''); await q(`update class_slots set cap = null where id = $1`, [slot]); await q(`update programs set default_cap = 24 where id = $1`, [pid]); const c3 = await fill(17);
+  await as(U.eythor); await q(`update programs set default_cap = 32 where id = $1`, [pid]);
+  ok(await right(c3), 'Hámark námskeiðs hækkað: biðlistinn færist inn');
   await as(''); const k3 = await cl(); await db.exec('alter table net.sent rename to sent_x');
   await q(`insert into bookings (class_id, profile_id, status, waitlist_at) values ($1,$2,'booked',null),($1,$3,'waitlist',now())`, [k3, A, B]);
   await as(U.eythor); await q(`select cancel_booking($1, $2)`, [k3, A]);
