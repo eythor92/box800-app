@@ -24,6 +24,7 @@ import goalSql from '../../supabase/migrations/025_markmid.sql?raw'
 import courseSql from '../../supabase/migrations/026_namskeid.sql?raw'
 import pushSql from '../../supabase/migrations/027_simatilkynningar.sql?raw'
 import waitMailSql from '../../supabase/migrations/028_bidlisti_postur.sql?raw'
+import waitRoomSql from '../../supabase/migrations/029_bidlisti_laust.sql?raw'
 import demoSql from '../../supabase/demo/demo_seed.sql?raw'
 import type { Api, Profile, Settings, Workout, PushStatus } from './types'
 
@@ -68,6 +69,7 @@ export async function demoApi(): Promise<Api> {
   await db.exec(courseSql)
   await db.exec(pushSql.replace(/create extension[^;]*;/g, ''))
   await db.exec(waitMailSql)
+  await db.exec(waitRoomSql)
   await db.exec(demoSql)
 
   const demoBlobs = new Map<string, string>()

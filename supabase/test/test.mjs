@@ -490,6 +490,20 @@ for (let i = 0; i < 2; i++) await db.exec(fs.readFileSync(new URL('028_bidlisti_
   await as(''); await q(`update class_slots set cap = null where id = $1`, [slot]); await q(`update programs set default_cap = 24 where id = $1`, [pid]); const c3 = await fill(17);
   await as(U.eythor); await q(`update programs set default_cap = 32 where id = $1`, [pid]);
   ok(await right(c3), 'Hámark námskeiðs hækkað: biðlistinn færist inn');
+  // Biðlisti í tíma sem er ekki fullur (027 og eldri leyfðu það)
+  await as(''); const st = async (id, who) => (await q(`select status from bookings where class_id = $1 and profile_id = $2`, [id, who]))[0]?.status;
+  const stuck = async () => { const id = await cl(); await q(`update classes set cap = 24 where id = $1`, [id]); await q(`insert into bookings (class_id, profile_id, status, waitlist_at) values ($1,$2,'waitlist',now())`, [id, A]); return id; };
+  const h0 = await stuck();
+  for (let i = 0; i < 2; i++) await db.exec(fs.readFileSync(new URL('029_bidlisti_laust.sql', dir), 'utf8'));
+  ok(await st(h0, A) === 'booked', 'Laust: uppfærslan hleypir þeim inn sem sátu fastir');
+  const h1 = await stuck(); const eyId = (await q(`select id from profiles where auth_id = $1`, [U.eythor]))[0].id;
+  await as(U.eythor); ok((await q(`select book_class($1) r`, [h1]))[0].r === 'booked' && await st(h1, A) === 'booked' && await st(h1, eyId) === 'booked', 'Laust: sá sem bókar fer inn og sá sem beið líka');
+  await as(''); const h2 = await cl(); await q(`update classes set cap = 2 where id = $1`, [h2]); await as(U.eythor); n = (await mails()).length;
+  ok((await q(`select staff_add($1, $2, true) r`, [h2, A]))[0].r === 'booked' && (await mails()).length === n, 'Laust: þjálfari velur biðlista en laust er → beint inn, enginn póstur');
+  await q(`select staff_add($1, $2, true)`, [h2, B]);
+  ok((await q(`select staff_add($1, $2, true) r`, [h2, C]))[0].r === 'waitlist', 'Fullt: þá fer viðkomandi á biðlista');
+  await as(''); const h3 = await cl(); await q(`insert into bookings (class_id, profile_id, status, waitlist_at) values ($1,$2,'waitlist',now())`, [h3, A]);
+  await as(U.eythor); ok((await q(`select book_class($1) r`, [h3]))[0].r === 'waitlist' && await st(h3, A) === 'booked', 'Eitt laust pláss: sá sem beið fær það, næsti fer á biðlista');
   await as(''); const k3 = await cl(); await db.exec('alter table net.sent rename to sent_x');
   await q(`insert into bookings (class_id, profile_id, status, waitlist_at) values ($1,$2,'booked',null),($1,$3,'waitlist',now())`, [k3, A, B]);
   await as(U.eythor); await q(`select cancel_booking($1, $2)`, [k3, A]);
