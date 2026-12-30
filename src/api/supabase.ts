@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { authMsg } from '../util'
-import type { Api, Profile, PtVideo, Workout, WorkoutComponent } from './types'
+import type { Api, Profile, PtVideo, Workout, WorkoutComponent, MemberRow } from './types'
 
 export function supabaseApi(url: string, key: string): Api {
   // Hlekkir úr tölvupósti (staðfesting, nýtt lykilorð) koma með #access_token=… í slóðinni.
@@ -105,7 +105,14 @@ export function supabaseApi(url: string, key: string): Api {
     },
     async settings() { return must(await sb.from('settings').select('*').eq('id', 1).single()) },
     async saveSettings(s) { must(await sb.from('settings').update(s).eq('id', 1)) },
-    members: () => rpc('member_overview'),
+    async members() {
+      const [list, logins] = await Promise.all([
+        rpc<MemberRow[]>('member_overview'),
+        sb.from('profiles').select('id').not('auth_id', 'is', null).then((r) => (r.data ?? []) as { id: string }[]),
+      ])
+      const has = new Set(logins.map((x) => x.id))
+      return list.map((m) => ({ ...m, has_login: has.has(m.id) }))
+    },
     async createMember(m) {
       must(await sb.from('profiles').insert({ ...m, email: m.email.trim().toLowerCase() }))
     },

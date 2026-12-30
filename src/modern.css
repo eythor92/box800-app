@@ -301,3 +301,4 @@
 /* Innskráning */
 .auth-card { gap: 16px; } .auth-card h1 { font-family: inherit; text-transform: none; font-size: 28px !important; font-weight: 700; letter-spacing: -.02em; margin-bottom: 6px !important; }
 .auth .input { height: 54px; } .auth .btn-block[type="submit"] { margin-top: 6px; }
+@media (max-width: 700px) { .t-mem .noplan > :nth-child(2), .t-mem .noplan > :nth-child(3) { display: none; } .t-mem .noplan > :nth-child(6) { grid-area: 1 / 2; } }

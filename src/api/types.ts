@@ -117,6 +117,8 @@ export interface MemberRow {
   last_class: string | null
   visits_30: number
   total: number
+  /** Hefur stofnað aðgang í appinu */
+  has_login?: boolean
   note: string | null
   avatar_url?: string | null
   status?: 'active' | 'suspended' | 'inactive'

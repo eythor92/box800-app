@@ -134,7 +134,7 @@ export async function demoApi(): Promise<Api> {
         waitlist_limit=$6, auto_cancel_on=$7, auto_cancel_minutes=$8, auto_cancel_min=$9 where id = 1`,
         [s.open_minutes, s.close_minutes, s.cancel_minutes, s.waitlist_on, s.waitlist_mode, s.waitlist_limit, s.auto_cancel_on, s.auto_cancel_minutes, s.auto_cancel_min, s.open_mode, s.open_days, s.open_time, s.auto_cancel_stop])
     },
-    members: () => rows(`select * from member_overview()`),
+    members: () => rows(`select m.*, p.auth_id is not null as has_login from member_overview() m join profiles p on p.id = m.id`),
     createMember: async (m) => {
       await write(`insert into profiles (full_name, email, phone, kennitala, note, emergency, is_dependent) values ($1, lower($2), $3, $4, $5, $6, $7)`,
         [m.full_name, m.email, m.phone ?? null, m.kennitala ?? null, m.note ?? null, m.emergency ?? null, !!m.is_dependent])

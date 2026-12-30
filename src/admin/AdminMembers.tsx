@@ -5,7 +5,7 @@ import { useApp, useData } from '../ctx'
 import { Avatar, Icon } from '../components/Icon'
 import { dayKey, dayLabel, errMsg, relDay, today, addDays } from '../util'
 
-type Tab = 'active' | 'new' | 'expiring' | 'inactive' | 'suspended' | 'staff' | 'all'
+type Tab = 'nosub' | 'app' | 'active' | 'new' | 'expiring' | 'inactive' | 'suspended' | 'staff' | 'all'
 
 function statusOf(m: MemberRow): Tab {
   if (m.status === 'suspended') return 'suspended'
@@ -13,7 +13,7 @@ function statusOf(m: MemberRow): Tab {
   const t = today()
   const ends = m.ends_on?.slice(0, 10) ?? null
   const active = m.membership_status === 'active' && (!ends || ends >= t)
-  if (!active) return 'inactive'
+  if (!active) return m.has_login && m.role === 'member' && !m.is_dependent ? 'nosub' : 'inactive' // stofnaði aðgang en vantar áskrift
   if (ends && ends <= addDays(t, 14)) return 'expiring'
   if (m.created_at && dayKey(new Date(m.created_at)) >= addDays(t, -30)) return 'new'
   return 'active'
@@ -32,10 +32,10 @@ export default function AdminMembers() {
   const [nw, setNw] = useState<null | { first: string; last: string; email: string; phone: string; kt: string; note: string; child: boolean }>(null)
 
   const rows = useMemo(() => (data ?? []).map((m) => ({ ...m, st: statusOf(m) })), [data])
-  const inTab = (st: Tab, t: Tab, role?: string) => t === 'all' || (t === 'staff' ? role !== 'member' : t === 'active' ? st !== 'inactive' && st !== 'suspended' : st === t)
-  const shown = rows.filter((m) => inTab(m.st, tab, m.role) && (!q || `${m.full_name} ${m.email} ${m.phone}`.toLowerCase().includes(q.toLowerCase())))
-  const tabs: [Tab, string][] = [['active', 'Virkir'], ['new', 'Nýir'], ['expiring', 'Áskrift að renna út'], ['staff', 'Starfsfólk'], ['suspended', 'Í bið'], ['inactive', 'Óvirkir'], ['all', 'Allir']]
-  const flag: Record<string, [string, string, string]> = { new: ['Nýr', 'var(--ok-bg)', 'var(--ok)'], expiring: ['Rennur út', 'var(--warn-bg)', 'var(--warn)'], inactive: ['ÓVIRKUR', 'var(--hover)', 'var(--muted)'], suspended: ['Í BIÐ', 'var(--warn-bg)', 'var(--warn)'] }
+  const inTab = (st: Tab, t: Tab, role?: string, login?: boolean) => t === 'all' || (t === 'app' ? !!login : t === 'staff' ? role !== 'member' : t === 'active' ? st !== 'inactive' && st !== 'suspended' && st !== 'nosub' : st === t)
+  const shown = rows.filter((m) => (q ? true : inTab(m.st, tab, m.role, m.has_login)) && (!q || `${m.full_name} ${m.email} ${m.phone}`.toLowerCase().includes(q.toLowerCase())))
+  const tabs: [Tab, string][] = [['active', 'Virkir'], ['nosub', 'Vantar áskrift'], ['app', 'Komnir í appið'], ['new', 'Nýir'], ['expiring', 'Áskrift að renna út'], ['staff', 'Starfsfólk'], ['suspended', 'Í bið'], ['inactive', 'Óvirkir'], ['all', 'Allir']]
+  const flag: Record<string, [string, string, string]> = { new: ['Nýr', 'var(--ok-bg)', 'var(--ok)'], expiring: ['Rennur út', 'var(--warn-bg)', 'var(--warn)'], nosub: ['Vantar áskrift', 'var(--warn-bg)', 'var(--warn)'], inactive: ['Óvirkur', 'var(--hover)', 'var(--muted)'], suspended: ['Í bið', 'var(--warn-bg)', 'var(--warn)'] }
   const cols = 'minmax(0,2fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 100px 44px'
 
   const kt = (nw?.kt ?? '').replace(/\D/g, '')
@@ -75,13 +75,14 @@ export default function AdminMembers() {
         </section>
       )}
       <div className="chips a-filter" style={{ marginTop: 20 }}>
-        {tabs.map(([t, l]) => <button key={t} className={`chip${tab === t ? ' on' : ''}`} onClick={() => setTab(t)}>{l} <span style={{ opacity: .75 }}>{rows.filter((m) => inTab(m.st, t, m.role)).length}</span></button>)}
+        {tabs.map(([t, l]) => <button key={t} className={`chip${tab === t && !q ? ' on' : ''}`} onClick={() => { setTab(t); setQ('') }}>{l} <span style={{ opacity: .75 }}>{rows.filter((m) => inTab(m.st, t, m.role, m.has_login)).length}</span></button>)}
       </div>
       <div className="row a-search">
         <Icon name="search" color="var(--muted)" />
         <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Leita að nafni, netfangi eða síma…" aria-label="Leita að iðkanda" />
         {q && <button className="icon-btn" aria-label="Hreinsa leit" onClick={() => setQ('')}><Icon name="x" size={18} /></button>}
       </div>
+      {q && data && <div className="muted" style={{ fontSize: 14, marginTop: 10, paddingLeft: 4 }}>{shown.length} af {rows.length} iðkendum. Leitað er í öllum, líka óvirkum.</div>}
       {error && <div className="error" style={{ marginTop: 16 }}>{error}</div>}
       <div className="a-table t-mem" style={{ marginTop: 16 }}>
         <div className="a-wide" style={{ minWidth: 860 }}>
@@ -90,13 +91,14 @@ export default function AdminMembers() {
           {shown.map((m) => {
             const f = flag[m.st]
             return (
-              <button key={m.id} className="tr mrow" style={{ gridTemplateColumns: cols, width: '100%', textAlign: 'left' }} onClick={() => nav('/stjorn/idkendur/' + m.id)}>
+              <button key={m.id} className={'tr mrow' + (m.plan ? '' : ' noplan')} style={{ gridTemplateColumns: cols, width: '100%', textAlign: 'left' }} onClick={() => nav('/stjorn/idkendur/' + m.id)}>
                 <div className="row" style={{ minWidth: 0 }}>
                   <Avatar src={m.avatar_url} name={m.full_name || '?'} size={40} ring={f ? f[2] : undefined} />
                   <div style={{ minWidth: 0 }}>
                     <div className="ellipsis" style={{ color: 'var(--accent)', fontWeight: 600 }}>{m.full_name || m.email}</div>
                     <div className="row" style={{ gap: 4 }}>
                       {m.role !== 'member' && <span className="badge badge-accent">{m.role === 'owner' ? 'Eigandi' : 'Þjálfari'}</span>}
+                      {m.has_login && <span className="badge badge-ok">Í appinu</span>}
                       {f && <span className="badge" style={{ background: f[1], color: f[2] }}>{f[0]}</span>}
                     </div>
                   </div>
