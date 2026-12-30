@@ -44,7 +44,7 @@ export default function NoAccess() {
           <button className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => reloadMe?.()}><Icon name="reuse" size={18} />Athuga aftur</button>
         </div>
         <Link to="/profill" className="card row" style={{ textDecoration: 'none', color: 'var(--text)' }}>
-          <Icon name="user" /><span className="grow"><b>Prófíllinn minn</b><div className="muted" style={{ fontSize: 14 }}>Settu inn mynd af þér og neyðartengilið</div></span><Icon name="next" size={18} color="var(--muted)" />
+          <Icon name="user" /><span className="grow"><b>Prófíllinn minn</b><div className="muted" style={{ fontSize: 14 }}>Settu inn mynd af þér</div></span><Icon name="next" size={18} color="var(--muted)" />
         </Link>
         <a className="card row" style={{ textDecoration: 'none', color: 'var(--text)' }} href="https://www.box800.is/samband.html" target="_blank" rel="noreferrer">
           <Icon name="pin" /><span className="grow"><b>Hafa samband</b><div className="muted" style={{ fontSize: 14 }}>Eyravegur 57, Selfossi</div></span><Icon name="next" size={18} color="var(--muted)" />

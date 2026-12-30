@@ -5,7 +5,7 @@ import AvatarUpload from '../components/AvatarUpload'
 import { dayLabel, errMsg, today } from '../util'
 import { getThemePref, setThemePref, type ThemePref } from '../theme'
 
-/** Prófíllinn minn: mynd, sími og neyðartengiliður. Iðkandi breytir sjálfur. */
+/** Prófíllinn minn: mynd, nafn og sími. Iðkandi breytir sjálfur. */
 export default function MyProfile() {
   const { api, me, toast, refresh, reloadMe } = useApp()
   const { data: p } = useData((a) => a.getProfile(me.id), [me.id])
@@ -14,14 +14,14 @@ export default function MyProfile() {
   const [busy, setBusy] = useState(false)
   const [theme, setTheme] = useState<ThemePref>(getThemePref)
   const pickTheme = (t: ThemePref) => { setTheme(t); setThemePref(t) }
-  useEffect(() => { if (p) setF({ full_name: p.full_name, phone: p.phone, gender: p.gender, emergency: p.emergency, emergency_phone: p.emergency_phone }) }, [p])
+  useEffect(() => { if (p) setF({ full_name: p.full_name, phone: p.phone, gender: p.gender }) }, [p])
   const live = (ms ?? []).find((m) => m.status === 'active' && (!m.ends_on || m.ends_on >= today()))
 
   async function save() {
     if (!f.full_name?.trim()) { toast('Nafn vantar'); return }
     setBusy(true)
     try {
-      await api.updateProfile(me.id, { full_name: f.full_name.trim(), phone: f.phone?.trim() || null, gender: f.gender || null, emergency: f.emergency?.trim() || null, emergency_phone: f.emergency_phone?.trim() || null })
+      await api.updateProfile(me.id, { full_name: f.full_name.trim(), phone: f.phone?.trim() || null, gender: f.gender || null })
       toast('Vistað'); refresh(); reloadMe?.()
     } catch (e) { toast(errMsg(e)) } finally { setBusy(false) }
   }
@@ -58,9 +58,6 @@ export default function MyProfile() {
           <option value="">Vil ekki segja</option><option value="kona">Kona</option><option value="karl">Karl</option><option value="annað">Annað</option>
         </select>
       </label>
-      <div className="label" style={{ marginTop: 20 }}>Neyðartengiliður</div>
-      {inp('emergency', 'Nafn')}
-      {inp('emergency_phone', 'Farsími', 'tel')}
       <button className="btn btn-primary btn-block" style={{ marginTop: 20 }} disabled={busy} onClick={save}>Vista</button>
     </div>
   )

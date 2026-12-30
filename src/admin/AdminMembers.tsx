@@ -29,7 +29,7 @@ export default function AdminMembers() {
   const setTab = (t: Tab) => { setTabRaw(t); try { sessionStorage.setItem('box800-members-tab', t) } catch { /* */ } }
   const setQ = (v: string) => { setQRaw(v); try { sessionStorage.setItem('box800-members-q', v) } catch { /* */ } }
   const nav = useNavigate()
-  const [nw, setNw] = useState<null | { first: string; last: string; email: string; phone: string; kt: string; note: string; emergency: string; child: boolean }>(null)
+  const [nw, setNw] = useState<null | { first: string; last: string; email: string; phone: string; kt: string; note: string; child: boolean }>(null)
 
   const rows = useMemo(() => (data ?? []).map((m) => ({ ...m, st: statusOf(m) })), [data])
   const inTab = (st: Tab, t: Tab, role?: string) => t === 'all' || (t === 'staff' ? role !== 'member' : t === 'active' ? st !== 'inactive' && st !== 'suspended' : st === t)
@@ -43,7 +43,7 @@ export default function AdminMembers() {
   async function create() {
     if (!nw || !valid) return
     try {
-      await api.createMember({ full_name: `${nw.first.trim()} ${nw.last.trim()}`, email: nw.email.trim(), phone: nw.phone || undefined, kennitala: kt || undefined, note: nw.note || undefined, emergency: nw.emergency || undefined, is_dependent: nw.child })
+      await api.createMember({ full_name: `${nw.first.trim()} ${nw.last.trim()}`, email: nw.email.trim(), phone: nw.phone || undefined, kennitala: kt || undefined, note: nw.note || undefined, is_dependent: nw.child })
       toast(`${nw.first} stofnuð – getur nú stofnað aðgang í appinu með sama netfangi`); setNw(null); setTab('all'); refresh()
     } catch (e) { toast(errMsg(e)) }
   }
@@ -52,7 +52,7 @@ export default function AdminMembers() {
     <>
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div><h1>Iðkendur</h1><div className="muted" style={{ fontSize: 14 }}>Áskriftir koma frá Abler. Hér sérðu stöðu, mætingu og samskiptaupplýsingar.</div></div>
-        <button className="btn btn-primary" onClick={() => setNw({ first: '', last: '', email: '', phone: '', kt: '', note: '', emergency: '', child: false })}>+ Nýr iðkandi</button>
+        <button className="btn btn-primary" onClick={() => setNw({ first: '', last: '', email: '', phone: '', kt: '', note: '', child: false })}>+ Nýr iðkandi</button>
       </div>
       {inbox && inbox.length > 0 && (
         <section className="a-card" style={{ marginTop: 20, borderColor: 'var(--warn)' }}>
@@ -129,7 +129,6 @@ export default function AdminMembers() {
               <label className="field"><span>Kennitala</span><input className="input" inputMode="numeric" placeholder="000000-0000" value={nw.kt} onChange={(e) => setNw({ ...nw, kt: e.target.value })} style={{ borderColor: kt.length && kt.length !== 10 ? 'var(--warn)' : undefined }} /></label>
             </div>
             {kt.length > 0 && kt.length !== 10 && <div style={{ color: 'var(--warn)', fontSize: 13, marginTop: 4 }}>Kennitala er 10 tölustafir</div>}
-            <label className="field" style={{ marginTop: 14 }}><span>Neyðartengiliður</span><input className="input" placeholder="Nafn og sími" value={nw.emergency} onChange={(e) => setNw({ ...nw, emergency: e.target.value })} /></label>
             <label className="field" style={{ marginTop: 14 }}><span>Athugasemd fyrir þjálfara</span><textarea className="textarea" rows={2} placeholder="T.d. meiðsli" value={nw.note} onChange={(e) => setNw({ ...nw, note: e.target.value })} /></label>
             <label className="row" style={{ marginTop: 14, alignItems: 'flex-start', cursor: 'pointer' }}><input type="checkbox" checked={nw.child} onChange={(e) => setNw({ ...nw, child: e.target.checked })} style={{ width: 20, height: 20, marginTop: 2 }} /><span><b>Barn eða aðstandandi</b> (engin eigin innskráning)</span></label>
             <div className="row" style={{ justifyContent: 'flex-end', marginTop: 22 }}>

@@ -1,77 +1,77 @@
 /* Mýkra útlit í appi iðkenda og þjálfara og stjórnborði (stöðvarskjár óbreyttur).
    Færri kassar: fylltir fletir í stað útlína, rúnuð horn, venjulegir stafir í stað hástafa. */
-:is(.m-shell, .a-shell) { --r: 18px; --soft: #14181d; --soft-2: #1d2329; }
-:root[data-theme="light"] :is(.m-shell, .a-shell) { --soft: #ffffff; --soft-2: #e8ebef; }
+:is(.m-shell, .a-shell, .auth) { --r: 18px; --soft: #14181d; --soft-2: #1d2329; }
+:root[data-theme="light"] :is(.m-shell, .a-shell, .auth) { --soft: #ffffff; --soft-2: #e8ebef; }
 
 /* Haus og valmynd */
-:is(.m-shell, .a-shell) .m-top { background: var(--bg); border-bottom: 0; padding-top: calc(14px + env(safe-area-inset-top)); }
-:is(.m-shell, .a-shell) .m-seg { width: max-content; margin: 0 auto 10px; padding: 4px; gap: 0; border-radius: 99px; background: var(--soft-2); }
-:is(.m-shell, .a-shell) .m-seg button { border-radius: 99px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; padding: 7px 18px; color: var(--muted); }
-:is(.m-shell, .a-shell) .m-seg button.on { background: var(--accent); color: var(--accent-ink); }
-:is(.m-shell, .a-shell) .m-head .title { text-transform: none; font-family: inherit; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
-:is(.m-shell, .a-shell) .icon-btn { border-radius: 99px; }
-:is(.m-shell, .a-shell) .m-nav a { text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 600; color: var(--muted); border-radius: 16px; }
-:is(.m-shell, .a-shell) .m-nav a.active { background: none; color: var(--hi); }
+:is(.m-shell, .a-shell, .auth) .m-top { background: var(--bg); border-bottom: 0; padding-top: calc(14px + env(safe-area-inset-top)); }
+:is(.m-shell, .a-shell, .auth) .m-seg { width: max-content; margin: 0 auto 10px; padding: 4px; gap: 0; border-radius: 99px; background: var(--soft-2); }
+:is(.m-shell, .a-shell, .auth) .m-seg button { border-radius: 99px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; padding: 7px 18px; color: var(--muted); }
+:is(.m-shell, .a-shell, .auth) .m-seg button.on { background: var(--accent); color: var(--accent-ink); }
+:is(.m-shell, .a-shell, .auth) .m-head .title { text-transform: none; font-family: inherit; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+:is(.m-shell, .a-shell, .auth) .icon-btn { border-radius: 99px; }
+:is(.m-shell, .a-shell, .auth) .m-nav a { text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 600; color: var(--muted); border-radius: 16px; }
+:is(.m-shell, .a-shell, .auth) .m-nav a.active { background: none; color: var(--hi); }
 
 /* Fletir */
-:is(.m-shell, .a-shell) .card, :is(.m-shell, .a-shell) .stat, :is(.m-shell, .a-shell) .workout-box, :is(.m-shell, .a-shell) .h-punch, :is(.m-shell, .a-shell) .ptv, :is(.m-shell, .a-shell) .promo, :is(.m-shell, .a-shell) .h-lift, :is(.m-shell, .a-shell) .h-wod, :is(.m-shell, .a-shell) .lb-link { border: 0; border-radius: 20px; background: var(--soft); }
-:is(.m-shell, .a-shell) .empty { border: 0; border-radius: 20px; background: var(--soft); color: var(--muted); font-size: 15px; }
-:is(.m-shell, .a-shell) .workout-box { overflow: hidden; }
-:is(.m-shell, .a-shell) .sheet { border: 0; border-radius: 28px 28px 0 0; }
-:is(.m-shell, .a-shell) .sheet .stat { background: var(--soft-2); }
+:is(.m-shell, .a-shell, .auth) .card, :is(.m-shell, .a-shell, .auth) .stat, :is(.m-shell, .a-shell, .auth) .workout-box, :is(.m-shell, .a-shell, .auth) .h-punch, :is(.m-shell, .a-shell, .auth) .ptv, :is(.m-shell, .a-shell, .auth) .promo, :is(.m-shell, .a-shell, .auth) .h-lift, :is(.m-shell, .a-shell, .auth) .h-wod, :is(.m-shell, .a-shell, .auth) .lb-link { border: 0; border-radius: 20px; background: var(--soft); }
+:is(.m-shell, .a-shell, .auth) .empty { border: 0; border-radius: 20px; background: var(--soft); color: var(--muted); font-size: 15px; }
+:is(.m-shell, .a-shell, .auth) .workout-box { overflow: hidden; }
+:is(.m-shell, .a-shell, .auth) .sheet { border: 0; border-radius: 28px 28px 0 0; }
+:is(.m-shell, .a-shell, .auth) .sheet .stat { background: var(--soft-2); }
 
 /* Letur */
-:is(.m-shell, .a-shell) .label, :is(.m-shell, .a-shell) .field > span, :is(.m-shell, .a-shell) .workout-sec { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
-:is(.m-shell, .a-shell) .section-title { text-transform: none; letter-spacing: -.01em; font-size: 19px; font-weight: 700; color: var(--hi); padding: 30px 20px 12px; }
-:is(.m-shell, .a-shell) .section-title svg { display: none; }
-:is(.m-shell, .a-shell) .h-more { letter-spacing: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
-:is(.m-shell, .a-shell) .badge { border-radius: 99px; letter-spacing: 0; font-size: 12px; font-weight: 700; padding: 5px 11px; }
+:is(.m-shell, .a-shell, .auth) .label, :is(.m-shell, .a-shell, .auth) .field > span, :is(.m-shell, .a-shell, .auth) .workout-sec { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+:is(.m-shell, .a-shell, .auth) .section-title { text-transform: none; letter-spacing: -.01em; font-size: 19px; font-weight: 700; color: var(--hi); padding: 30px 20px 12px; }
+:is(.m-shell, .a-shell, .auth) .section-title svg { display: none; }
+:is(.m-shell, .a-shell, .auth) .h-more { letter-spacing: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
+:is(.m-shell, .a-shell, .auth) .badge { border-radius: 99px; letter-spacing: 0; font-size: 12px; font-weight: 700; padding: 5px 11px; }
 
 /* Takkar og reitir */
-:is(.m-shell, .a-shell) .btn { border-radius: 99px; height: 52px; text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 700; }
-:is(.m-shell, .a-shell) .btn-sm { height: 38px; font-size: 14px; padding: 0 16px; }
-:is(.m-shell, .a-shell) .btn-outline, :is(.m-shell, .a-shell) .btn-ghost { border: 0; background: var(--soft-2); color: var(--hi); }
-:is(.m-shell, .a-shell) .pill-btn, :is(.m-shell, .a-shell) .chip { border-radius: 99px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
-:is(.m-shell, .a-shell) .chip:not(.on) { border-color: transparent; background: var(--soft-2); }
-:is(.m-shell, .a-shell) .input, :is(.m-shell, .a-shell) .select, :is(.m-shell, .a-shell) .textarea { border-radius: 14px; border-color: transparent; background: var(--soft); }
-:is(.m-shell, .a-shell) .sheet .input, :is(.m-shell, .a-shell) .sheet .select, :is(.m-shell, .a-shell) .sheet .textarea { background: var(--soft-2); }
-:root[data-theme="light"] :is(.m-shell, .a-shell) .input, :root[data-theme="light"] :is(.m-shell, .a-shell) .select, :root[data-theme="light"] :is(.m-shell, .a-shell) .textarea { border-color: var(--line-2); }
+:is(.m-shell, .a-shell, .auth) .btn { border-radius: 99px; height: 52px; text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 700; }
+:is(.m-shell, .a-shell, .auth) .btn-sm { height: 38px; font-size: 14px; padding: 0 16px; }
+:is(.m-shell, .a-shell, .auth) .btn-outline, :is(.m-shell, .a-shell, .auth) .btn-ghost { border: 0; background: var(--soft-2); color: var(--hi); }
+:is(.m-shell, .a-shell, .auth) .pill-btn, :is(.m-shell, .a-shell, .auth) .chip { border-radius: 99px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
+:is(.m-shell, .a-shell, .auth) .chip:not(.on) { border-color: transparent; background: var(--soft-2); }
+:is(.m-shell, .a-shell, .auth) .input, :is(.m-shell, .a-shell, .auth) .select, :is(.m-shell, .a-shell, .auth) .textarea { border-radius: 14px; border-color: transparent; background: var(--soft); }
+:is(.m-shell, .a-shell, .auth) .sheet .input, :is(.m-shell, .a-shell, .auth) .sheet .select, :is(.m-shell, .a-shell, .auth) .sheet .textarea { background: var(--soft-2); }
+:root[data-theme="light"] :is(.m-shell, .a-shell, .auth) .input, :root[data-theme="light"] :is(.m-shell, .a-shell, .auth) .select, :root[data-theme="light"] :is(.m-shell, .a-shell, .auth) .textarea { border-color: var(--line-2); }
 
 /* Heim */
-:is(.m-shell, .a-shell) .h-streak { display: block; margin: 8px 16px 0; padding: 22px 20px 20px; border: 0; border-radius: 26px; background: linear-gradient(155deg, var(--soft-2), var(--soft)); }
+:is(.m-shell, .a-shell, .auth) .h-streak { display: block; margin: 8px 16px 0; padding: 22px 20px 20px; border: 0; border-radius: 26px; background: linear-gradient(155deg, var(--soft-2), var(--soft)); }
 .h-streak-top { display: flex; align-items: center; justify-content: space-between; }
 .h-streak-top b { font-family: var(--display); font-weight: 800; font-size: 64px; line-height: .85; letter-spacing: -.01em; }
 .h-streak-top span { margin-left: 10px; font-size: 18px; font-weight: 600; color: var(--text-3); }
-:is(.m-shell, .a-shell) .h-week { justify-content: space-between; gap: 4px; margin-top: 22px; }
-:is(.m-shell, .a-shell) .h-week button { width: 38px; height: 38px; font-size: 14px; font-weight: 600; background: rgba(127,140,155,.16); }
-:is(.m-shell, .a-shell) .h-week button.done { background: var(--accent); }
-:is(.m-shell, .a-shell) .h-week button.booked { background: transparent; }
-:is(.m-shell, .a-shell) .h-week button.today { box-shadow: 0 0 0 2px var(--warn); color: var(--hi); }
-:is(.m-shell, .a-shell) .h-week button.done.today { color: var(--accent-ink); }
-:is(.m-shell, .a-shell) .h-stats { gap: 0; margin: 12px 16px 0; padding: 18px 4px; border-radius: 26px; background: var(--soft); }
-:is(.m-shell, .a-shell) .h-stats div { background: none; border: 0; border-radius: 0; padding: 0 16px; overflow: visible; }
-:is(.m-shell, .a-shell) .h-stats span { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }
-:is(.m-shell, .a-shell) .h-stats b { font-size: 38px; margin-top: 2px; }
-:is(.m-shell, .a-shell) .h-stats i { display: none; }
-:is(.m-shell, .a-shell) .h-wod { padding: 20px; }
-:is(.m-shell, .a-shell) .h-wod-f { border-top: 0; padding-top: 4px; font-size: 15px; }
-:is(.m-shell, .a-shell) .h-lift { padding: 18px; flex-basis: 158px; }
-:is(.m-shell, .a-shell) .h-lift span { font-family: inherit; text-transform: none; font-size: 15px; font-weight: 600; line-height: 1.25; }
-:is(.m-shell, .a-shell) .h-punch-n b { font-family: var(--display); }
+:is(.m-shell, .a-shell, .auth) .h-week { justify-content: space-between; gap: 4px; margin-top: 22px; }
+:is(.m-shell, .a-shell, .auth) .h-week button { width: 38px; height: 38px; font-size: 14px; font-weight: 600; background: rgba(127,140,155,.16); }
+:is(.m-shell, .a-shell, .auth) .h-week button.done { background: var(--accent); }
+:is(.m-shell, .a-shell, .auth) .h-week button.booked { background: transparent; }
+:is(.m-shell, .a-shell, .auth) .h-week button.today { box-shadow: 0 0 0 2px var(--warn); color: var(--hi); }
+:is(.m-shell, .a-shell, .auth) .h-week button.done.today { color: var(--accent-ink); }
+:is(.m-shell, .a-shell, .auth) .h-stats { gap: 0; margin: 12px 16px 0; padding: 18px 4px; border-radius: 26px; background: var(--soft); }
+:is(.m-shell, .a-shell, .auth) .h-stats div { background: none; border: 0; border-radius: 0; padding: 0 16px; overflow: visible; }
+:is(.m-shell, .a-shell, .auth) .h-stats span { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }
+:is(.m-shell, .a-shell, .auth) .h-stats b { font-size: 38px; margin-top: 2px; }
+:is(.m-shell, .a-shell, .auth) .h-stats i { display: none; }
+:is(.m-shell, .a-shell, .auth) .h-wod { padding: 20px; }
+:is(.m-shell, .a-shell, .auth) .h-wod-f { border-top: 0; padding-top: 4px; font-size: 15px; }
+:is(.m-shell, .a-shell, .auth) .h-lift { padding: 18px; flex-basis: 158px; }
+:is(.m-shell, .a-shell, .auth) .h-lift span { font-family: inherit; text-transform: none; font-size: 15px; font-weight: 600; line-height: 1.25; }
+:is(.m-shell, .a-shell, .auth) .h-punch-n b { font-family: var(--display); }
 
 /* Tímatafla */
-:is(.m-shell, .a-shell) .daybar { padding: 4px 10px 10px; gap: 4px; }
-:is(.m-shell, .a-shell) .daybar button { border: 0; border-radius: 18px; min-height: 66px; }
-:is(.m-shell, .a-shell) .daybar button .d { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; }
-:is(.m-shell, .a-shell) .daybar button.on { background: var(--accent); }
-:is(.m-shell, .a-shell) .daybar button.on .d, :is(.m-shell, .a-shell) .daybar button.on .n { color: var(--accent-ink); }
-:is(.m-shell, .a-shell) .class-row { width: calc(100% - 32px); margin: 0 16px 10px; padding: 16px; border: 0; border-radius: 20px; background: var(--soft); }
-:is(.m-shell, .a-shell) .class-row .time { width: 56px; }
-:is(.m-shell, .a-shell) .class-row .name { font-family: inherit; text-transform: none; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
-:root[data-theme="light"] :is(.m-shell, .a-shell) .class-row, :root[data-theme="light"] :is(.m-shell, .a-shell) .h-stats, :root[data-theme="light"] :is(.m-shell, .a-shell) .h-streak { box-shadow: 0 1px 3px rgba(16,24,40,.06); }
+:is(.m-shell, .a-shell, .auth) .daybar { padding: 4px 10px 10px; gap: 4px; }
+:is(.m-shell, .a-shell, .auth) .daybar button { border: 0; border-radius: 18px; min-height: 66px; }
+:is(.m-shell, .a-shell, .auth) .daybar button .d { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; }
+:is(.m-shell, .a-shell, .auth) .daybar button.on { background: var(--accent); }
+:is(.m-shell, .a-shell, .auth) .daybar button.on .d, :is(.m-shell, .a-shell, .auth) .daybar button.on .n { color: var(--accent-ink); }
+:is(.m-shell, .a-shell, .auth) .class-row { width: calc(100% - 32px); margin: 0 16px 10px; padding: 16px; border: 0; border-radius: 20px; background: var(--soft); }
+:is(.m-shell, .a-shell, .auth) .class-row .time { width: 56px; }
+:is(.m-shell, .a-shell, .auth) .class-row .name { font-family: inherit; text-transform: none; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+:root[data-theme="light"] :is(.m-shell, .a-shell, .auth) .class-row, :root[data-theme="light"] :is(.m-shell, .a-shell, .auth) .h-stats, :root[data-theme="light"] :is(.m-shell, .a-shell, .auth) .h-streak { box-shadow: 0 1px 3px rgba(16,24,40,.06); }
 .tt-top { background: var(--bg); padding-bottom: 6px; }
-:is(.m-shell, .a-shell) .m-nav { background: var(--bg); border-top-color: var(--line); }
-:is(.m-shell, .a-shell) .wb-log { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 700; border: 0; border-radius: 99px; background: var(--soft-2); color: var(--hi); }
+:is(.m-shell, .a-shell, .auth) .m-nav { background: var(--bg); border-top-color: var(--line); }
+:is(.m-shell, .a-shell, .auth) .wb-log { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 700; border: 0; border-radius: 99px; background: var(--soft-2); color: var(--hi); }
 /* Fellilisti fyrir námskeið */
 .pp { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px 8px; }
 .pp-pill { position: relative; flex: 0 1 240px; min-width: 0; height: 46px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-radius: 99px; background: var(--soft-2); color: var(--hi); font-size: 16px; font-weight: 600; }
@@ -79,12 +79,12 @@
 .pp-pill select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 .pp-pill select option { color: #111; background: #fff; }
 .pp-pill:focus-within { box-shadow: 0 0 0 2px var(--accent); }
-:is(.m-shell, .a-shell) .h-stats button { text-align: left; padding: 0 16px; }
-:is(.m-shell, .a-shell) .h-stats button span svg { vertical-align: -1px; margin-left: 3px; opacity: .8; }
+:is(.m-shell, .a-shell, .auth) .h-stats button { text-align: left; padding: 0 16px; }
+:is(.m-shell, .a-shell, .auth) .h-stats button span svg { vertical-align: -1px; margin-left: 3px; opacity: .8; }
 /* Rauður punktur á deginum í dag */
 .daybar button { position: relative; }
 .daybar button.now::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 99px; background: #ff4d4d; }
-:is(.m-shell, .a-shell) .daybar button { padding-bottom: 7px; }
+:is(.m-shell, .a-shell, .auth) .daybar button { padding-bottom: 7px; }
 
 /* ================= Stjórnborð ================= */
 .a-shell { background: var(--bg); }
@@ -297,3 +297,7 @@
 .pp-menu button { width: 100%; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 15px; font-weight: 600; text-align: left; color: var(--text-2); }
 .pp-menu button svg { margin-left: auto; } .pp-menu button:hover, .pp-menu button:focus-visible { background: var(--soft-2); outline: 0; } .pp-menu [aria-selected="true"] { color: var(--hi); }
 @media (min-width: 900px) { .pp { justify-content: center; gap: 14px; } }
+
+/* Innskráning */
+.auth-card { gap: 16px; } .auth-card h1 { font-family: inherit; text-transform: none; font-size: 28px !important; font-weight: 700; letter-spacing: -.02em; margin-bottom: 6px !important; }
+.auth .input { height: 54px; } .auth .btn-block[type="submit"] { margin-top: 6px; }

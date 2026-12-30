@@ -163,11 +163,13 @@ export default function AdminMemberProfile() {
               {inp('email', 'Netfang *', { type: 'email' })}
               <div style={{ gridColumn: '1 / -1' }}>{inp('address', 'Heimilisfang', { placeholder: 'Gata, póstnúmer og bær' })}</div>
             </div>
+            {(p.emergency || p.emergency_phone) && <>
             <h2 className="mp-h">Neyðartengiliður</h2>
             <div className="mp-form">
               {inp('emergency', 'Nafn')}
               {inp('emergency_phone', 'Farsími', { type: 'tel' })}
             </div>
+            </>}
             <h2 className="mp-h">Annað</h2>
             <div className="mp-form">
               <label className="field"><span>Iðkandi síðan</span><input className="input" type="date" value={f.member_since ?? ''} onChange={(e) => set({ member_since: e.target.value || null })} /></label>
