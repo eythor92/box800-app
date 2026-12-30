@@ -14,6 +14,7 @@ import './modern.css'
 import App from './App'
 import { installSheetDrag } from './sheetDrag'
 import { installTheme } from './theme'
+import { installPushClicks } from './push'
 import { installPull } from './pull'
 import { installUpdates } from './update'
 
@@ -21,6 +22,7 @@ installTheme()
 installSheetDrag()
 installUpdates()
 installPull()
+installPushClicks()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

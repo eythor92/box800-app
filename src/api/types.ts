@@ -130,6 +130,7 @@ export interface MemberRow {
 }
 
 export interface Notification { id: number; title: string; body: string | null; created_at: string; read_at: string | null; kind?: string | null; link?: string | null }
+export interface PushStatus { ready: boolean; people: number; devices: number; last_status: number | null; last_note: string | null; last_at: string | null }
 export interface Promo { id: number; partner: string; title: string; body: string | null; code: string | null; url: string | null; logo_url: string | null }
 export interface PromoInput { id?: number; partner: string; title: string; body: string | null; code: string | null; url: string | null; logo_url: string | null; audience_plan: string | null; starts_on: string; ends_on: string | null; active: boolean }
 export interface PromoAdmin extends PromoInput { id: number; clicks: number; copies: number; created_at: string }
@@ -179,6 +180,13 @@ export interface Api {
   resetPassword(email: string): Promise<void>
   updatePassword(password: string): Promise<void>
   signOut(): Promise<void>
+  /** Tilkynningar í símann */
+  pushKey(): Promise<string | null>
+  savePushSub(endpoint: string, p256dh: string, auth: string): Promise<void>
+  deletePushSub(endpoint: string): Promise<void>
+  pushTest(endpoint: string): Promise<void>
+  pushSetup(pub: string, priv: JsonWebKey): Promise<void>
+  pushStatus(): Promise<PushStatus | null>
   demoUsers?(): { label: string; email: string }[]
   // gögn
   myProfile(): Promise<Profile | null>

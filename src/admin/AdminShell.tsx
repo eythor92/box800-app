@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { signOut } from '../push'
 import { useApp } from '../ctx'
 import { Avatar, Icon } from '../components/Icon'
 
@@ -44,7 +45,7 @@ export default function AdminShell() {
             <div className="ellipsis" style={{ fontWeight: 700, fontSize: 14 }}>{me.full_name}</div>
             <div className="muted" style={{ fontSize: 13 }}>Eigandi</div>
           </div>
-          <button className="icon-btn" aria-label="Skrá út" onClick={() => api.signOut()}><Icon name="logout" size={20} /></button>
+          <button className="icon-btn" aria-label="Skrá út" onClick={() => signOut(api)}><Icon name="logout" size={20} /></button>
         </div>
       </aside>
       <main className="a-main"><Outlet /></main>

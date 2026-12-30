@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { PushInvite } from '../components/PushToggle'
 import { useApp, useData } from '../ctx'
 import GoalSheet from '../components/GoalSheet'
 import { Icon } from '../components/Icon'
@@ -74,6 +75,8 @@ export default function Home() {
           })}
         </div>
       </section>
+
+      <PushInvite />
 
       {/* Kynningar frá samstarfsaðilum */}
       {(promos ?? []).map((p) => <div key={p.id} style={{ padding: '14px 16px 0' }}><PromoCard p={p} /></div>)}

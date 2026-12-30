@@ -4,6 +4,7 @@ import { useApp, useData } from '../ctx'
 import AvatarUpload from '../components/AvatarUpload'
 import { dayLabel, errMsg, today } from '../util'
 import BirthInput, { birthToIso, isoToBirth } from '../components/BirthInput'
+import PushToggle from '../components/PushToggle'
 import { getThemePref, setThemePref, type ThemePref } from '../theme'
 
 /** Prófíllinn minn: mynd, nafn og sími. Iðkandi breytir sjálfur. */
@@ -50,6 +51,8 @@ export default function MyProfile() {
         {card && <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>{Math.max(0, card.punches - card.used - card.booked_ahead)} af {card.punches} skiptum eftir</div>}
         {ms && !live && <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Til að bóka tíma þarf áskrift. Hafðu samband við BOX800 eða keyptu kort í vefverslun Abler.</div>}
       </div>
+
+      <PushToggle />
 
       <div className="label" style={{ marginTop: 20 }}>Útlit</div>
       <div className="chips" role="radiogroup" aria-label="Útlit" style={{ marginTop: 8 }}>

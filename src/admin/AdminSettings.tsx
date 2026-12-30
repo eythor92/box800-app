@@ -2,9 +2,38 @@ import { useEffect, useState } from 'react'
 import type { Settings } from '../api'
 import { useApp, useData } from '../ctx'
 import { errMsg } from '../util'
+import { setupPush } from '../push'
 
 const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
 function t(m: number) { const x = ((m % 1440) + 1440) % 1440; return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}` }
+
+/** Tilkynningar í síma: kveikt einu sinni, svo sést staðan */
+function PushAdmin() {
+  const { api, toast } = useApp()
+  const { data: st, reload } = useData((a) => a.pushStatus())
+  const [busy, setBusy] = useState(false)
+  if (!st) return null // uppfærsla 027 ekki komin
+  const bad = st.last_status === 404 ? 'Fallið „push“ fannst ekki í Supabase (Edge Functions). Það þarf að heita nákvæmlega push.'
+    : st.last_status === 401 ? 'Supabase hafnaði sendingunni. Slökktu á „Verify JWT“ í stillingum fallsins push.'
+    : st.last_status != null && st.last_status !== 200 ? `Síðasta sending tókst ekki (${st.last_status || 'ekkert svar'}). ${st.last_note ?? ''}`
+    : st.last_note ? `Eitt tæki hafnaði síðustu sendingu: ${st.last_note}` : ''
+  return (
+    <section className="a-card">
+      <h2 style={{ margin: 0, fontSize: 17 }}>Tilkynningar í símann</h2>
+      {!st.ready ? (
+        <>
+          <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>Þegar þú virkjar þetta býðst iðkendum að fá tilkynningar þótt appið sé lokað.</div>
+          <button className="btn btn-primary btn-sm" style={{ marginTop: 12 }} disabled={busy} onClick={async () => { setBusy(true); try { await setupPush(api); toast('Tilkynningar virkjaðar'); reload() } catch (e) { toast(errMsg(e)) } finally { setBusy(false) } }}>Virkja</button>
+        </>
+      ) : (
+        <>
+          <div style={{ marginTop: 6 }}><b>{st.people}</b> {st.people % 10 === 1 && st.people % 100 !== 11 ? 'hefur' : 'hafa'} kveikt á tilkynningum ({st.devices} tæki).</div>
+          {bad ? <div className="error" style={{ marginTop: 10 }}>{bad}</div> : <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>{st.last_at ? 'Síðasta sending gekk vel.' : 'Kveiktu á tilkynningum í prófílnum þínum til að prófa.'}</div>}
+        </>
+      )}
+    </section>
+  )
+}
 
 export default function AdminSettings() {
   const { api, toast, refresh } = useApp()
@@ -108,6 +137,7 @@ export default function AdminSettings() {
               </div>
             </section>
           )}
+          <PushAdmin />
           <div><button className="btn btn-primary" onClick={async () => { try { await api.saveSettings(s); toast('Bókunarstillingar vistaðar'); refresh() } catch (e) { toast(errMsg(e)) } }}>Vista stillingar</button></div>
         </div>
 

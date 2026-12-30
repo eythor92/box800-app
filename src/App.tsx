@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { syncPush } from './push'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { getApi, type Api, type Profile } from './api'
 import { AppCtx, useToast } from './ctx'
@@ -66,6 +67,9 @@ export default function App() {
     const off = api.onAuthChange(() => { loadMe(api).catch(() => undefined) }) // net datt út: halda því sem er á skjánum
     return off
   }, [api, loadMe])
+
+  // Halda tilkynningum í símann við, tengdum þeim sem er innskráður
+  useEffect(() => { if (api && me) syncPush(api).catch(() => undefined) }, [api, me?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Biðja tækið að geyma gögnin varanlega, svo innskráningin hverfi ekki þegar pláss er af skornum skammti
   useEffect(() => { if (me) navigator.storage?.persist?.().catch(() => undefined) }, [!!me]) // eslint-disable-line react-hooks/exhaustive-deps

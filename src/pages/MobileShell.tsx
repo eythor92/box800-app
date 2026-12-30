@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { signOut } from '../push'
 import { useApp, useData } from '../ctx'
 import { Icon, Avatar } from '../components/Icon'
 import { relDay, shortTime } from '../util'
@@ -81,7 +82,7 @@ export default function MobileShell() {
                 <Avatar src={me.avatar_url} name={me.full_name || me.email || '?'} size={36} />
                 <span className="ellipsis" style={{ fontWeight: 700, color: 'var(--text)' }}>{me.full_name || 'Án nafns'}</span>
               </Link>
-              <button className="icon-btn" aria-label="Skrá út" title="Skrá út" onClick={() => api.signOut()}><Icon name="logout" size={20} /></button>
+              <button className="icon-btn" aria-label="Skrá út" title="Skrá út" onClick={() => signOut(api)}><Icon name="logout" size={20} /></button>
             </div>
           </div>
         </nav>
@@ -128,7 +129,7 @@ export default function MobileShell() {
             <a href={BUY_URL} target="_blank" rel="noreferrer">Kaupa kort eða áskrift</a>
             {me.role !== 'member' && <Link to="/kiosk">Stöðvarskjár</Link>}
             {me.role === 'owner' && <Link to="/stjorn">Stjórnborð</Link>}
-            <button className="link" onClick={() => api.signOut()}>Skrá út</button>
+            <button className="link" onClick={() => signOut(api)}>Skrá út</button>
             <div className="muted" style={{ marginTop: 'auto', fontSize: 13 }}>BOX800 · Eyravegur 57 · Selfossi{api.demo ? ' · prófunarútgáfa' : ''}</div>
           </nav>
         </>

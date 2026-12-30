@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { authMsg } from '../util'
-import type { Api, Profile, PtVideo, Workout, WorkoutComponent, MemberRow, Program } from './types'
+import type { Api, Profile, PtVideo, Workout, WorkoutComponent, MemberRow, Program, PushStatus } from './types'
 
 export function supabaseApi(url: string, key: string): Api {
   // Hlekkir úr tölvupósti (staðfesting, nýtt lykilorð) koma með #access_token=… í slóðinni.
@@ -66,6 +66,12 @@ export function supabaseApi(url: string, key: string): Api {
       if (error) throw new Error(authMsg(error.message))
     },
     // Aðeins þetta tæki; aðrir símar og stöðvarskjárinn haldast innskráðir
+    async pushKey() { const r = await sb.rpc('push_key'); return r.error ? null : (r.data as string | null) },
+    savePushSub: (e, k, a) => rpc('save_push_sub', { p_endpoint: e, p_p256dh: k, p_auth: a }),
+    deletePushSub: (e) => rpc('delete_push_sub', { p_endpoint: e }),
+    pushTest: (e) => rpc('push_test', { p_endpoint: e }),
+    pushSetup: (pub, priv) => rpc('push_setup', { p_public: pub, p_private: priv, p_url: url.replace(/\/$/, '') + '/functions/v1/push' }),
+    async pushStatus() { const r = await sb.rpc('push_status'); return r.error ? null : ((r.data as PushStatus[])[0] ?? null) },
     async signOut() { await sb.auth.signOut({ scope: 'local' }) },
 
     async myProfile() {

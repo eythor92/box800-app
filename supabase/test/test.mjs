@@ -413,5 +413,33 @@ await as(nA.a); await expectErr(() => q(`select book_class($1)`, [k2]), 'aðeins
 await as(nK.a); ok((await q(`select book_class($1) r`, [k2]))[0].r === 'booked', 'Námskeið: skráður bókar');
 await as(U.eythor); ok((await q(`select book_class($1, $2) r`, [k2, nA.pid]))[0].r === 'booked', 'Námskeið: þjálfari getur bætt við');
 
+// Tilkynningar í símann
+await as(''); await db.exec(`alter table net._http_response add column if not exists error_msg text`);
+for (let i = 0; i < 2; i++) await db.exec(fs.readFileSync(new URL('027_simatilkynningar.sql', dir), 'utf8').replace(/create extension[^;]*;/g, ''));
+const sentN = async () => (await q(`select count(*)::int n from net.sent`))[0].n;
+const n0 = await sentN(); await q(`insert into notifications (profile_id, title) values ($1, 'x')`, [nA.pid]);
+ok(await sentN() === n0, 'Sími: ekkert sent áður en eigandi kveikir');
+const PURL = 'https://abc.supabase.co/functions/v1/push';
+await as(nA.a); await expectErr(() => q(`select push_setup('P', '{}', $1)`, [PURL]), 'Aðeins eigandi', 'Sími: iðkandi getur ekki kveikt á kerfinu');
+await as(U.eythor); await expectErr(() => q(`select push_setup('P', '{}', 'https://evil.is/push')`), 'Röng slóð', 'Sími: aðeins okkar eigin slóð');
+await q(`select push_setup('PUB', '{"d":"x"}', $1)`, [PURL]); await q(`select push_setup('PUB2', '{"d":"y"}', $1)`, [PURL]);
+await as(nA.a); ok((await q(`select push_key() k`))[0].k === 'PUB', 'Sími: lykillinn breytist ekki þótt kveikt sé aftur');
+await q(`select save_push_sub('https://web.push.apple.com/a1', 'pk', 'au')`); await q(`select save_push_sub('https://web.push.apple.com/a2', 'pk', 'au')`);
+await as(nK.a); await q(`select save_push_sub('https://web.push.apple.com/k1', 'pk', 'au')`);
+await db.exec('set role authenticated'); await expectErr(() => q(`select vapid_private from push_config`), 'permission denied', 'Sími: lykillinn sést ekki úr appinu');
+await expectErr(() => q(`select * from push_subs`), 'permission denied', 'Sími: tæki annarra sjást ekki'); await expectErr(() => q(`select push_send($1, 'a', 'b', '/')`, [nK.pid]), 'permission denied', 'Sími: iðkandi sendir ekki á aðra'); await db.exec('reset role');
+await as(U.eythor); const n1 = await sentN(); await q(`select cancel_class($1, true, 'Prufa')`, [k2]);
+const outs = await q(`select body from net.sent order by id desc limit $1`, [(await sentN()) - n1]);
+const toA = outs.find((o) => o.body.subs.some((x) => x.endpoint.endsWith('/a1')));
+ok(toA && toA.body.subs.length === 2 && /aflýst/.test(toA.body.message.title) && toA.body.message.link === '/timatafla', 'Sími: aflýsing fer í bæði tæki iðkandans');
+ok(outs.some((o) => o.body.subs[0].endpoint.endsWith('/k1')) && outs.every((o) => new Set(o.body.subs.map((x) => x.endpoint.at(-2))).size === 1), 'Sími: hver fær bara sitt');
+await as(''); await q(`update net._http_response set content = '{"sent":1,"gone":["https://web.push.apple.com/a2"],"failed":[{"status":403,"text":"x"}]}' where id in (select request_id from push_sent)`);
+await as(U.eythor); const pst = (await q(`select * from push_status()`))[0];
+ok(pst.ready && pst.devices === 2 && pst.people === 2 && /403/.test(pst.last_note), 'Sími: hætt tæki dettur út og villa sést í stöðunni');
+await as(nK.a); await q(`select delete_push_sub('https://web.push.apple.com/a1')`); await q(`select save_push_sub('https://web.push.apple.com/a1', 'pk', 'au')`); await as('');
+ok((await q(`select profile_id from push_subs where endpoint like '%/a1'`))[0].profile_id === nK.pid, 'Sími: tæki fylgir þeim sem er innskráður');
+await db.exec('alter table net.sent rename to sent_x'); await q(`insert into notifications (profile_id, title) values ($1, 'bilun')`, [nK.pid]);
+ok((await q(`select count(*)::int n from notifications where title = 'bilun'`))[0].n === 1, 'Sími: bilun í sendingu stoppar ekki tilkynninguna'); await db.exec('alter table net.sent_x rename to sent');
+
 console.log(fails ? `\n${fails} próf féllu` : '\nÖll próf stóðust');
 process.exit(fails ? 1 : 0);

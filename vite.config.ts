@@ -27,11 +27,12 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ['push-sw.js'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
         // Prófunarútgáfan (PGlite) er stór og er bara sótt þegar hún er notuð
-        globIgnores: ['**/postgres*', '**/*.wasm', '**/*.data', '**/demo-*.js', 'demo/**'],
+        globIgnores: ['push-sw.js', '**/postgres*', '**/*.wasm', '**/*.data', '**/demo-*.js', 'demo/**'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

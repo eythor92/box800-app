@@ -22,8 +22,9 @@ import coachSql from '../../supabase/migrations/023_taka_thjalfara_ut.sql?raw'
 import reviewSql from '../../supabase/migrations/024_yfirferd.sql?raw'
 import goalSql from '../../supabase/migrations/025_markmid.sql?raw'
 import courseSql from '../../supabase/migrations/026_namskeid.sql?raw'
+import pushSql from '../../supabase/migrations/027_simatilkynningar.sql?raw'
 import demoSql from '../../supabase/demo/demo_seed.sql?raw'
-import type { Api, Profile, Settings, Workout } from './types'
+import type { Api, Profile, Settings, Workout, PushStatus } from './types'
 
 const USERS = [
   { label: 'Eyþór (eigandi)', email: 'eigandi@box800.demo', id: '00000000-0000-0000-0000-000000000001' },
@@ -64,6 +65,7 @@ export async function demoApi(): Promise<Api> {
   await db.exec(reviewSql)
   await db.exec(goalSql)
   await db.exec(courseSql)
+  await db.exec(pushSql.replace(/create extension[^;]*;/g, ''))
   await db.exec(demoSql)
 
   const demoBlobs = new Map<string, string>()
@@ -104,6 +106,12 @@ export async function demoApi(): Promise<Api> {
     async signUp() { throw new Error('Nýskráning virkar þegar Supabase er tengt') },
     async resetPassword() { throw new Error('Virkar þegar Supabase er tengt') },
     async updatePassword() { /* prófunarútgáfa */ },
+    pushKey: () => one<{ k: string | null }>(`select push_key() k`).then((r) => r?.k ?? null),
+    savePushSub: async (e, k, a) => { await write(`select save_push_sub($1, $2, $3)`, [e, k, a]) },
+    deletePushSub: async (e) => { await write(`select delete_push_sub($1)`, [e]) },
+    pushTest: async () => { /* prófunarútgáfa: ekkert er sent */ },
+    pushSetup: async (pub, priv) => { await write(`select push_setup($1, $2, 'https://demo.supabase.co/functions/v1/push')`, [pub, JSON.stringify(priv)]) },
+    pushStatus: () => one<PushStatus>(`select * from push_status()`),
     async signOut() { current = null; sessionStorageSet(null); authListeners.forEach((f) => f()) },
 
     myProfile: () => one<Profile>(`select * from profiles where auth_id = auth.uid()`),
