@@ -62,6 +62,7 @@ export default function AdminMemberProfile() {
   if (error) return <div className="error">{error}</div>
   if (!p || !f) return <div className="spinner" />
 
+  const liveMs = (ms ?? []).find((m) => m.status === 'active' && m.starts_on <= today() && (!m.ends_on || m.ends_on >= today()))
   const birth = p.birth_date || birthFromKt(p.kennitala)
   const since = p.member_since || p.created_at?.slice(0, 10)
   const visits = att?.length ?? 0
@@ -102,7 +103,7 @@ export default function AdminMemberProfile() {
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <h1>{p.full_name || p.email}</h1>
         <div style={{ position: 'relative' }}>
-          {p.email && <a className="btn btn-ghost" style={{ marginRight: 8 }} href={`mailto:${p.email}`} aria-label="Senda tölvupóst"><Icon name="bell" size={18} />Póstur</a>}
+          {p.email && <a className="btn btn-ghost" style={{ marginRight: 8, verticalAlign: 'top' }} href={`mailto:${p.email}`} aria-label="Senda tölvupóst"><Icon name="bell" size={18} />Póstur</a>}
           <button className="btn btn-primary" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>Aðgerðir<Icon name="down" size={18} /></button>
           {menu && (
             <div className="cb-menu" role="menu" style={{ top: 54, minWidth: 230 }} onClick={() => setMenu(false)}>
@@ -128,6 +129,9 @@ export default function AdminMemberProfile() {
               {mails[0].ok === false ? '⚠ Póstur fór ekki' : mails[0].ok === null ? 'Póstur í sendingu' : 'Póstur sendur'} {relDay(mails[0].created_at).toLowerCase()}{mails[0].ok === false && mails[0].note ? ` (${mails[0].note})` : ''}
             </span>}
           </div>
+          {p.role === 'member' && <div><span className="label">Áskrift</span>{!ms ? '…' : liveMs
+            ? <button className="link" style={{ textAlign: 'left' }} onClick={() => setTab('membership')}>{liveMs.plan}</button>
+            : <button className="badge badge-warn" onClick={() => { setTab('membership'); setNm({ plan: '', starts_on: today(), ends_on: '', other: false }) }}>Vantar – bæta við</button>}</div>}
           <div><span className="label">Aldur</span>{birth ? yearsBetween(birth) + ' ára' : '–'}</div>
           <div><span className="label">Iðkandi í</span>{since ? durationText(since) : '–'}</div>
           <div><span className="label">Farsími</span>{p.phone ? <a href={`tel:${p.phone}`}>{p.phone}</a> : '–'}</div>

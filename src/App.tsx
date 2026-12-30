@@ -75,8 +75,10 @@ export default function App() {
   // Án áskriftar: athuga reglulega hvort áskrift sé komin inn
   useEffect(() => {
     if (!api || !me || access) return
-    const t = setInterval(() => { api.hasAccess().then((x) => { if (x) loadMe(api).catch(() => undefined) }, () => undefined) }, 60000)
-    return () => clearInterval(t)
+    const look = () => { if (document.visibilityState === 'visible') api.hasAccess().then((x) => { if (x) loadMe(api).catch(() => undefined) }, () => undefined) }
+    const t = setInterval(look, 30000)
+    document.addEventListener('visibilitychange', look)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', look) }
   }, [api, me, access, loadMe])
 
   // Ekkert net við ræsingu: reyna aftur um leið og sambandið kemur

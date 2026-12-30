@@ -13,6 +13,15 @@ export default function NoAccess() {
   const { data: sent } = useData((a) => a.supportPending())
   const [form, setForm] = useState<null | { what: string; phone: string; body: string }>(null)
   const [busy, setBusy] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [checked, setChecked] = useState('') // klukkan hvað síðast var athugað án árangurs
+  async function check() {
+    setChecking(true)
+    try {
+      const [ok] = await Promise.all([api.hasAccess(), new Promise((r) => setTimeout(r, 500))])
+      if (ok) { toast('Áskriftin er komin inn!'); reloadMe?.() } else setChecked(new Date().toISOString())
+    } catch (e) { toast(errMsg(e)) } finally { setChecking(false) }
+  }
   async function send() {
     if (!form || busy) return
     setBusy(true)
@@ -41,7 +50,8 @@ export default function NoAccess() {
             <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>Sendu okkur skilaboð og við kippum því í lag.</div>
           )}
           <button className={`btn ${sent ? 'btn-ghost' : 'btn-primary'} btn-block`} style={{ marginTop: 12 }} onClick={() => setForm({ what: '', phone: me.phone ?? '', body: '' })}>{sent ? 'Senda önnur skilaboð' : 'Senda okkur skilaboð'}</button>
-          <button className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => reloadMe?.()}><Icon name="reuse" size={18} />Athuga aftur</button>
+          <button className="btn btn-ghost btn-block" style={{ marginTop: 8 }} disabled={checking} onClick={check}><Icon name="reuse" size={18} />{checking ? 'Athuga…' : 'Athuga aftur'}</button>
+          {checked && !checking && <div role="status" style={{ marginTop: 12, fontSize: 14, color: 'var(--text-2)' }}>Engin virk áskrift fannst á <b style={{ overflowWrap: 'anywhere' }}>{me.email}</b> (athugað kl. {shortTime(checked)}). Ef þú keyptir með öðru netfangi, sendu okkur skilaboð.</div>}
         </div>
         <Link to="/profill" className="card row" style={{ textDecoration: 'none', color: 'var(--text)' }}>
           <Icon name="user" /><span className="grow"><b>Prófíllinn minn</b><div className="muted" style={{ fontSize: 14 }}>Settu inn mynd af þér</div></span><Icon name="next" size={18} color="var(--muted)" />
