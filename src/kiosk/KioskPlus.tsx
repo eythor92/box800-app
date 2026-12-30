@@ -13,7 +13,9 @@ const P = (type: PanelType, zoom = 1): PanelCfg => ({ type, zoom, prog: 0, autoD
 const TEMPLATES: { id: string; name: string; desc: string; panels: PanelCfg[] }[] = [
   { id: 'innskraning', name: 'Innskráning', desc: 'Iðkendur skrá sig inn, mæting', panels: [P('coachboard')] },
   { id: 'aefing', name: 'Æfing', desc: 'Æfing dagsins á sjónvarp', panels: [P('workout')] },
-  { id: 'baedi', name: 'Innskráning + æfing', desc: 'Tveir gluggar hlið við hlið', panels: [P('coachboard'), P('workout', 0.8)] },
+  { id: 'baedi', name: 'Innskráning + æfing', desc: 'Bæði hlið við hlið', panels: [P('coachboard'), P('workout')] },
+  { id: 'stigatafla', name: 'Stigatafla', desc: 'Skor dagsins á sjónvarp', panels: [P('leaderboard')] },
+  { id: 'aefing-stigatafla', name: 'Æfing + stigatafla', desc: 'Æfingin og skorin saman', panels: [P('workout'), P('leaderboard')] },
 ]
 
 /**
@@ -44,7 +46,7 @@ export default function KioskPlus() {
   const back = () => nav(me.role === 'owner' ? '/stjorn' : '/thjalfari')
   const setPanel = (i: number, c: PanelCfg) => panels && setLayout({ ...layout, panels: panels.map((p, j) => (j === i ? c : p)) })
   const remove = (i: number) => panels && setLayout({ ...layout, panels: panels.length > 1 ? panels.filter((_, j) => j !== i) : null })
-  const add = () => panels && panels.length < 2 && setLayout({ ...layout, panels: [...panels, P(panels[0].type === 'workout' ? 'coachboard' : 'workout', 0.8)] })
+  const add = () => panels && panels.length < 2 && setLayout({ ...layout, panels: [...panels, P(panels[0].type === 'workout' ? 'leaderboard' : 'workout')] })
 
   // Skilrúm milli glugga (dregið með mús eða fingri)
   const wrap = useRef<HTMLDivElement>(null)
@@ -96,13 +98,12 @@ export default function KioskPlus() {
             {TEMPLATES.map((t) => (
               <button key={t.id} className="kp-tpl" onClick={() => use(t.id)}>
                 <b>{t.name}</b>
-                <span className="kp-thumb">{t.panels.map((p, i) => <span key={i} style={{ flex: i === 0 && t.panels.length > 1 ? 1.6 : 1 }}>{p.type === 'workout' ? 'Æ' : 'I'}</span>)}</span>
-                <small>{t.panels.length} {t.panels.length === 1 ? 'gluggi' : 'gluggar'} · {t.desc}</small>
+                <small>{t.desc}</small>
               </button>
             ))}
           </div>
           <div className="muted kp-big" style={{ fontSize: 13, marginTop: 18 }}>
-            Bein slóð fyrir sjónvarp: <code>#/kiosk?t=aefing</code><br />Fyrir innskráningartölvu: <code>#/kiosk?t=innskraning</code>
+            Bein slóð fyrir sjónvarp: <code>#/kiosk?t=aefing</code><br />Fyrir stigatöflu: <code>#/kiosk?t=stigatafla</code><br />Fyrir innskráningartölvu: <code>#/kiosk?t=innskraning</code>
           </div>
         </aside>
       )}

@@ -61,26 +61,28 @@ export function fullscreen() {
   else document.documentElement.requestFullscreen?.().catch(() => undefined)
 }
 
-/** Æfing í stóru letri. Letrið minnkar sjálfkrafa svo allt passi á skjáinn. */
-export function BigWorkout({ w, title, scale = 1, columns = 1 }: { w: Workout; title: string; scale?: number; columns?: number }) {
+/** Æfing í stóru letri, hlutarnir hver undir öðrum. 100% = öll æfingin passar á skjáinn; stærra en það skrollar niður. */
+export function BigWorkout({ w, title, scale = 1 }: { w: Workout; title: string; scale?: number }) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState(0)
-  const wh = useSize(box)
+  const [bw, bh] = useSize(box)
 
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return
-    const w0 = el.clientWidth, h0 = el.clientHeight
-    let s = Math.min(w0 / (columns > 1 ? 16 : 13), h0 / 9) * scale
+    const top = el.scrollTop, w0 = el.clientWidth, h0 = el.clientHeight
+    let s = Math.min(w0 / 13, h0 / 9)
     el.style.fontSize = s + 'px'
     for (let i = 0; i < 80 && (el.scrollHeight > h0 + 1 || el.scrollWidth > w0 + 1) && s > 10; i++) { s *= 0.94; el.style.fontSize = s + 'px' }
-    setSize(s)
-  }, [w, title, scale, columns, wh])
+    el.style.fontSize = s * scale + 'px'
+    el.scrollTop = top
+    setSize(s * scale)
+  }, [w, title, scale, bw, bh])
 
   return (
     <div ref={box} className="bigw" style={{ fontSize: size || undefined }}>
       <div className="bigw-title">{title}</div>
-      <div style={{ columnCount: columns, columnGap: '.7em' }}>
+      <div>
         {w.components.map((c, i) => {
           if (c.type === 'header') return <div key={i} className="bigw-sec">{c.title}</div>
           if (c.type === 'image' || c.type === 'video') return null

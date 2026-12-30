@@ -257,7 +257,15 @@ export function supabaseApi(url: string, key: string): Api {
     async addClass(c) { must(await sb.from('classes').insert(c)) },
     async renameClass(id, title) { must(await sb.from('classes').update({ title }).eq('id', id)) },
     staffAdd: (c, p, w) => rpc('staff_add', { p_class: c, p_profile: p, p_waitlist: w }),
-    createDropin: (name, email, phone) => rpc('create_dropin', { p_name: name, p_email: email ?? null, p_phone: phone ?? null }),
+    createDropin: async (name, email, phone, gender) => {
+      const p = { p_name: name, p_email: email ?? null, p_phone: phone ?? null }
+      if (!gender) return rpc('create_dropin', p)
+      // Eldri gagnagrunnur (án 030) þekkir ekki kyn: gesturinn fer samt inn
+      const { data, error } = await sb.rpc('create_dropin', { ...p, p_gender: gender })
+      if (error?.code === 'PGRST202') return rpc('create_dropin', p)
+      if (error) throw error
+      return data
+    },
     hasAccess: () => rpc('has_access'),
     leaderboard: (w, k) => rpc('component_leaderboard', { p_workout: w, p_key: k }),
     subscribe(cb) {

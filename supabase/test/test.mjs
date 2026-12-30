@@ -511,5 +511,11 @@ for (let i = 0; i < 2; i++) await db.exec(fs.readFileSync(new URL('028_bidlisti_
   await db.exec('alter table net.sent_x rename to sent');
 }
 
+// Drop-in með kyni
+for (let i = 0; i < 2; i++) await db.exec(fs.readFileSync(new URL('030_dropin_kyn.sql', dir), 'utf8'));
+await as(U.eythor); { const g = (await q(`select create_dropin(p_name => 'Gestur G', p_gender => 'kona') r`))[0].r;
+  ok((await q(`select gender, drop_in from profiles where id = $1`, [g]))[0].gender === 'kona', 'Drop-in: kyn vistast');
+  ok(!!(await q(`select create_dropin(p_name => 'Gestur H', p_email => null, p_phone => null) r`))[0].r, 'Drop-in: virkar áfram án kyns'); }
+
 console.log(fails ? `\n${fails} próf féllu` : '\nÖll próf stóðust');
 process.exit(fails ? 1 : 0);

@@ -5,7 +5,7 @@ import { useApp, useData } from '../ctx'
 import { Avatar, Icon } from '../components/Icon'
 import ScoreSheet from '../components/ScoreSheet'
 import { cap1, dayLabel, kyn, parseLines } from '../util'
-import { compKey, compTitle, fmtResult, kindOf, rankCmp } from '../score'
+import { compKey, compTitle, fmtResult, kindOf, placings, rankCmp } from '../score'
 
 /** Stigatafla fyrir æfingu dagsins, eins og „Leaderboard“ í Wodify */
 export default function Leaderboard() {
@@ -28,13 +28,7 @@ export default function Leaderboard() {
   const mine = mineAll?.find((r) => r.workout_id === wid && r.comp_key === key)
 
   const sorted = [...(rows ?? [])].sort(rankCmp)
-  // Jöfn sæti: „T-3“
-  const ranks = sorted.map((r, i) => {
-    let first = i
-    while (first > 0 && rankCmp(sorted[first - 1], r) === 0) first--
-    const tied = (first < i) || (i + 1 < sorted.length && rankCmp(sorted[i + 1], r) === 0)
-    return (tied ? 'T-' : '') + (first + 1)
-  })
+  const ranks = placings(sorted)
   const lines = cur ? parseLines(cur.c.body) : []
   const pname = programs?.find((p) => p.id === w?.program_id)?.name
 

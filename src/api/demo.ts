@@ -25,6 +25,7 @@ import courseSql from '../../supabase/migrations/026_namskeid.sql?raw'
 import pushSql from '../../supabase/migrations/027_simatilkynningar.sql?raw'
 import waitMailSql from '../../supabase/migrations/028_bidlisti_postur.sql?raw'
 import waitRoomSql from '../../supabase/migrations/029_bidlisti_laust.sql?raw'
+import dropGenderSql from '../../supabase/migrations/030_dropin_kyn.sql?raw'
 import demoSql from '../../supabase/demo/demo_seed.sql?raw'
 import type { Api, Profile, Settings, Workout, PushStatus } from './types'
 
@@ -70,6 +71,7 @@ export async function demoApi(): Promise<Api> {
   await db.exec(pushSql.replace(/create extension[^;]*;/g, ''))
   await db.exec(waitMailSql)
   await db.exec(waitRoomSql)
+  await db.exec(dropGenderSql)
   await db.exec(demoSql)
 
   const demoBlobs = new Map<string, string>()
@@ -231,7 +233,7 @@ export async function demoApi(): Promise<Api> {
     addClass: async (c) => { await write(`insert into classes (program_id, starts_at, ends_at, cap, coach_id, title) values ($1, $2, $3, $4, $5, $6)`, [c.program_id, c.starts_at, c.ends_at, c.cap, c.coach_id, c.title]) },
     renameClass: async (id, title) => { await write(`update classes set title = $2 where id = $1`, [id, title]) },
     staffAdd: (c, p, w) => val(`select staff_add($1, $2, $3)`, [c, p, w]),
-    createDropin: (n, e, ph) => val(`select create_dropin($1, $2, $3)`, [n, e ?? null, ph ?? null]),
+    createDropin: (n, e, ph, g) => val(`select create_dropin($1, $2, $3, $4)`, [n, e ?? null, ph ?? null, g ?? null]),
     hasAccess: () => one<{ a: boolean }>(`select has_access() a`).then((r) => !!r?.a),
     leaderboard: (w, k) => rows(`select * from component_leaderboard($1, $2)`, [w, k]).then(numify),
     subscribe(cb) { listeners.add(cb); return () => listeners.delete(cb) },

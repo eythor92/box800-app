@@ -16,6 +16,7 @@ export default function Coachboard(pp: PanelProps) {
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<Profile[] | null>(null)
   const [busy, setBusy] = useState(false)
+  const [guest, setGuest] = useState<null | { name: string; gender: 'kona' | 'karl' | null }>(null)
   const [menu, setMenu] = useState<string | null>(null)
 
   useEffect(() => { if (day < today) setDay(today) }, [today]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -51,6 +52,16 @@ export default function Coachboard(pp: PanelProps) {
     setBusy(true)
     try { await api.kioskSignIn(sel.id, id); toast(`${kyn(gender, 'Velkomin', 'Velkominn')}, ${name.split(' ')[0]}!`); setQ(''); setHits(null); refresh() }
     catch (e) { toast(errMsg(e)) } finally { setBusy(false) }
+  }
+  async function dropIn(e: React.FormEvent) {
+    e.preventDefault()
+    if (!sel || !guest?.gender || guest.name.trim().length < 2 || busy) return
+    setBusy(true)
+    const g = guest, name = g.name.trim()
+    try {
+      await api.kioskSignIn(sel.id, await api.createDropin(name, undefined, undefined, g.gender!))
+      toast(`${kyn(g.gender, 'Velkomin', 'Velkominn')}, ${name.split(' ')[0]}!`); setGuest(null); setQ(''); setHits(null); refresh()
+    } catch (err) { toast(errMsg(err)) } finally { setBusy(false) }
   }
   async function act(fn: () => Promise<unknown>) {
     setMenu(null)
@@ -100,7 +111,7 @@ export default function Coachboard(pp: PanelProps) {
                 })}
               </div>
             )}
-            <div className="cb-drop">Ekki með aðgang? <span>Talaðu við þjálfarann</span></div>
+            <div className="cb-drop">Ekki iðkandi? <button disabled={!sel} onClick={() => setGuest({ name: q.trim(), gender: null })}>Drop-in</button></div>
 
             {sel && (
               <>
@@ -176,6 +187,26 @@ export default function Coachboard(pp: PanelProps) {
           </section>
         </div>
       </div>
+      {guest && sel && (
+        <>
+          <button className="ks-back" aria-label="Loka" onClick={() => setGuest(null)} />
+          <form className="ks kd" role="dialog" aria-label="Drop-in" onSubmit={dropIn}>
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <h2>Drop-in</h2>
+              <button type="button" className="kp-mini" aria-label="Loka" onClick={() => setGuest(null)}><Icon name="x" /></button>
+            </div>
+            <p className="muted">{sel.program} kl. {shortTime(sel.starts_at)}{day === today ? '' : ', ' + dayLabel(day)}</p>
+            <label className="kd-f"><span>Fullt nafn</span><input autoFocus value={guest.name} onChange={(e) => setGuest({ ...guest, name: e.target.value })} autoComplete="off" /></label>
+            <div className="kd-f"><span id="kd-g">Kyn</span>
+              <div className="ks-btns" role="radiogroup" aria-labelledby="kd-g">
+                {(['kona', 'karl'] as const).map((g) => <button key={g} type="button" role="radio" aria-checked={guest.gender === g} className={guest.gender === g ? 'on' : ''} onClick={() => setGuest({ ...guest, gender: g })}>{g === 'kona' ? 'Kona' : 'Karl'}</button>)}
+              </div>
+            </div>
+            <button className="btn btn-primary kd-go" disabled={busy || !guest.gender || guest.name.trim().length < 2}>Skrá í tímann</button>
+            <p className="muted">Hefur þú komið áður? Leitaðu frekar að nafninu þínu.</p>
+          </form>
+        </>
+      )}
     </div>
   )
 }

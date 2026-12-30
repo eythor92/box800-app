@@ -56,7 +56,7 @@ export function PanelSettings({ cfg, day, programs, autoName, onApply, onClose, 
   onApply: (c: PanelCfg) => void; onClose: () => void; startOpen?: 'type' | 'day' | 'prog'
 }) {
   const [d, setD] = useState<PanelCfg>({ ...cfg, day: cfg.day ?? day })
-  const [open, setOpen] = useState<string | null>(startOpen ?? (cfg.type === 'workout' ? 'prog' : null))
+  const [open, setOpen] = useState<string | null>(startOpen ?? (cfg.type !== 'coachboard' ? 'prog' : null))
   const tog = (s: string) => setOpen(open === s ? null : s)
   const pname = d.prog ? programs.find((p) => p.id === d.prog)?.name : `Sjálfvirkt${autoName ? ' (' + autoName + ')' : ''}`
   const dayText = d.autoDay ? 'Sjálfvirkt (dagurinn í dag)' : cap1(dayLabel(d.day!, true)) + ' ' + parseDay(d.day!).getUTCFullYear()
@@ -65,12 +65,12 @@ export function PanelSettings({ cfg, day, programs, autoName, onApply, onClose, 
     <>
       <button className="ks-back" aria-label="Loka stillingum" onClick={onClose} />
       <div className="ks" role="dialog" aria-label="Stillingar glugga">
-        <Section label="Skjár" value={<>{PANEL_NAMES[d.type]}<small>{d.type === 'workout' ? 'Sýnir æfingu dagsins' : 'Iðkendur skrá sig inn og mæting'}</small></>} open={open === 'type'} onToggle={() => tog('type')}>
+        <Section label="Skjár" value={<>{PANEL_NAMES[d.type]}<small>{d.type === 'workout' ? 'Sýnir æfingu dagsins' : d.type === 'leaderboard' ? 'Skor dagsins, uppfærist sjálft' : 'Iðkendur skrá sig inn og mæting'}</small></>} open={open === 'type'} onToggle={() => tog('type')}>
           <div className="ks-btns">
             {(Object.keys(PANEL_NAMES) as PanelType[]).map((t) => <button key={t} className={d.type === t ? 'on' : ''} onClick={() => setD({ ...d, type: t })}>{PANEL_NAMES[t]}</button>)}
           </div>
         </Section>
-        {d.type === 'workout' && (
+        {d.type !== 'coachboard' && (
           <>
             <Section label="Dagsetning" value={dayText} open={open === 'day'} onToggle={() => tog('day')}>
               <label className="ks-auto"><input type="checkbox" checked={d.autoDay} onChange={(e) => setD({ ...d, autoDay: e.target.checked })} /> Fylgja deginum sjálfkrafa</label>

@@ -1,16 +1,18 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useData } from '../ctx'
 import { Icon } from '../components/Icon'
 import { addDays, cap1, dayKey, dayLabel, dayStart } from '../util'
-import { BigWorkout, currentClass, isLive, useNow, useSize } from './shared'
+import { BigWorkout, currentClass, isLive, useNow } from './shared'
 import { PanelHead, type PanelProps } from './panel'
 import { PanelSettings } from './Settings'
+import Board from './Board'
 
 /**
- * Æfing dagsins í stóru letri (sjónvarpið).
+ * Æfing dagsins í stóru letri (sjónvarpið), eða stigataflan fyrir hana.
  * Sjálfvirkt: námskeið tímans sem er í gangi eða næstur, og skiptir yfir á nýjan dag á miðnætti.
  */
 export default function WorkoutPanel(pp: PanelProps) {
+  const board = pp.cfg.type === 'leaderboard'
   const { cfg, setCfg } = pp
   const now = useNow()
   const today = dayKey(now)
@@ -30,14 +32,11 @@ export default function WorkoutPanel(pp: PanelProps) {
   const hidden = !!live && !isLive(w, now)
   const hiddenLabel = w?.status === 'draft' ? 'Drög' : 'Ekki birt iðkendum'
 
-  const body = useRef<HTMLDivElement>(null)
-  const [bw, bh] = useSize(body)
-  const cols = bw > bh * 1.15 && (live?.components.length ?? 0) >= 2 ? 2 : 1
   const step = (n: number) => setCfg({ ...cfg, day: addDays(day, n), autoDay: false })
 
   return (
     <div className="kp-panel">
-      <PanelHead {...pp} title="Æfing" onSettings={() => setSettings('prog')} sub={
+      <PanelHead {...pp} title={board ? 'Stigatafla' : 'Æfing'} onSettings={() => setSettings('prog')} sub={
         <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
           <button className="kp-mini" aria-label="Fyrri dagur" onClick={() => step(-1)}><Icon name="back" size={18} /></button>
           <button className="kp-date" onClick={() => setSettings('day')}>{cap1(dayLabel(day))}{cfg.autoDay ? '' : ' · fastur'}</button>
@@ -48,9 +47,9 @@ export default function WorkoutPanel(pp: PanelProps) {
           {hidden && <span className="badge badge-warn" title="Iðkendur sjá þessa æfingu ekki enn í appinu">{hiddenLabel}</span>}
         </div>
       } />
-      <div className="kp-body wp-body" ref={body}>
-        {live
-          ? <BigWorkout w={live} title={`${prog?.name ?? ''} – ${cap1(dayLabel(day))}`} scale={cfg.zoom} columns={cols} />
+      <div className="kp-body wp-body">
+        {live && board ? <Board key={live.id} w={live} scale={cfg.zoom} />
+          : live ? <BigWorkout w={live} title={`${prog?.name ?? ''} – ${cap1(dayLabel(day))}`} scale={cfg.zoom} />
           : <div className="cb-none" style={{ margin: 'auto' }}>Engin æfing komin fyrir {prog?.name ?? 'þetta námskeið'} {dayLabel(day)}</div>}
       </div>
       {settings && programs && (

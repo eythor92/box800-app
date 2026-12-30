@@ -284,5 +284,5 @@ export interface Api {
   addClass(c: { program_id: number; starts_at: string; ends_at: string; cap: number | null; coach_id: string | null; title: string | null }): Promise<void>
   /** Eigandi: eigið nafn á tíma (null = nafn námskeiðsins) */
   renameClass(id: number, title: string | null): Promise<void>
-  createDropin(name: string, email?: string, phone?: string): Promise<string>
+  createDropin(name: string, email?: string, phone?: string, gender?: 'kona' | 'karl'): Promise<string>
 }

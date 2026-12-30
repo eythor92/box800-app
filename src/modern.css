@@ -372,3 +372,18 @@ input[type="date"].input::-webkit-date-and-time-value { text-align: left; margin
 .avatar[data-zoom] { cursor: zoom-in; }
 .av-zoom { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 100%; border: 0; background: rgba(0,0,0,.82); color: #fff; cursor: zoom-out; outline: none; touch-action: none; }
 .av-zoom img { width: min(320px, 78vw); aspect-ratio: 1; border-radius: 50%; object-fit: cover; } .av-zoom span { font-size: 20px; font-weight: 700; }
+
+/* Stöðvarskjár: stór æfing skrollar, stigatafla, drop-in */
+.bigw { overflow-x: hidden; overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; scrollbar-width: thin; }
+.kb { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.kb-title { font-family: var(--display); font-weight: 800; font-size: 34px; text-transform: uppercase; margin: 4px 0 12px; }
+.kb-parts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; } .kb-parts button { padding: 12px 20px; border-radius: 99px; background: var(--soft-2); font-size: 17px; font-weight: 600; } .kb-parts button.on { background: var(--accent); color: var(--accent-ink); }
+.kb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .kb-list li { display: flex; align-items: center; gap: 16px; padding: 10px 20px; border-radius: 18px; background: var(--soft-2); }
+.kb-list .rk { width: 44px; flex-shrink: 0; font-size: 22px; font-weight: 700; color: var(--muted); } .kb-list .top .rk { color: var(--text); } .kb-list .nm { flex: 1; min-width: 0; font-size: 21px; font-weight: 600; } .kb-list em { margin-left: 10px; font-style: normal; font-size: 14px; font-weight: 600; color: var(--muted); }
+.kb-list b { font-family: var(--display); font-weight: 800; font-size: 30px; white-space: nowrap; }
+.cb-drop button { min-height: 44px; padding: 0 10px; font-weight: 700; color: var(--accent); }
+.kp-tpl { justify-content: flex-start; } .kp-tpl b { font-size: 16px; line-height: 1.25; } .kp-tpl small { font-size: 13.5px; }
+.kd h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; } .kd p { margin: 4px 0 0; font-size: 15px; } .kd-f { display: block; margin-top: 18px; } .kd-f > span { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.kd-f input { width: 100%; height: 56px; padding: 0 18px; border: 0; border-radius: 16px; background: var(--soft-2); color: var(--text); font-size: 18px; } .kd-f input:focus { outline: 2px solid var(--accent); } .kd .ks-btns button { min-height: 56px; font-size: 17px; }
+.kd-go { width: 100%; min-height: 58px; margin: 22px 0 10px; font-size: 18px; font-weight: 700; } .kd p:last-child { text-align: center; }
+@media (max-width: 600px) { .kp-tpl { display: flex; } }

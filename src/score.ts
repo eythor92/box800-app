@@ -46,3 +46,13 @@ export function rankCmp(a: { kind: ScoreKind; rx?: Result['rx']; score_num?: num
 }
 /** Áætlað 1RM (Epley) þegar engin 1-endurtekningar lyfta er til */
 export const est1rm = (w: number, reps: number) => (reps <= 1 ? w : w * (1 + reps / 30))
+
+/** Sæti í raðaðri töflu. Jöfn sæti: „T-3“ */
+export function placings<T extends Parameters<typeof rankCmp>[0]>(sorted: T[]): string[] {
+  return sorted.map((r, i) => {
+    let first = i
+    while (first > 0 && rankCmp(sorted[first - 1], r) === 0) first--
+    const tied = first < i || (i + 1 < sorted.length && rankCmp(sorted[i + 1], r) === 0)
+    return (tied ? 'T-' : '') + (first + 1)
+  })
+}
