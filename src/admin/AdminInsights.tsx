@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../ctx'
 import { Avatar } from '../components/Icon'
-import { addDays, dayLabel, today } from '../util'
+import { addDays, dateYear, today } from '../util'
+import ClassStats from './ClassStats'
 
 type Preset = '30' | '90' | 'year' | 'month' | 'all' | 'custom'
 
@@ -38,16 +39,16 @@ export default function AdminInsights() {
       <h1>Innsýn</h1>
       <div className="muted" style={{ fontSize: 14 }}>Aðeins þú sérð þetta. Iðkendur og þjálfarar sjá hvorki fjarvistir né þessa lista.</div>
 
-      <div className="row" style={{ flexWrap: 'wrap', marginTop: 18, gap: 8 }}>
+      <div className="chips a-filter" style={{ marginTop: 18 }}>
         {presets.map(([p, l]) => <button key={p} className={`chip${preset === p ? ' on' : ''}`} onClick={() => setPreset(p)}>{l}</button>)}
       </div>
       {preset === 'custom' && (
-        <div className="row" style={{ marginTop: 12, gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <div className="two" style={{ marginTop: 12, maxWidth: 420 }}>
           <label className="field"><span>Frá</span><input className="input" type="date" value={custom.from} max={custom.to} onChange={(e) => setCustom({ ...custom, from: e.target.value || custom.from })} /></label>
           <label className="field"><span>Til</span><input className="input" type="date" value={custom.to} min={custom.from} max={t} onChange={(e) => setCustom({ ...custom, to: e.target.value || custom.to })} /></label>
         </div>
       )}
-      <div className="muted" style={{ marginTop: 10, fontSize: 14 }}>{preset === 'all' ? 'Frá upphafi' : `${dayLabel(range.from)} – ${dayLabel(range.to)}`}</div>
+      <div className="muted" style={{ marginTop: 10, fontSize: 14 }}>{preset === 'all' ? 'Frá upphafi' : `${dateYear(range.from)} – ${dateYear(range.to)}`}</div>
 
       <div className="ins-stats">
         <div><span>Mætingar</span><b>{sum?.visits ?? '…'}</b></div>
@@ -57,6 +58,9 @@ export default function AdminInsights() {
         <div><span>PR</span><b>{sum?.prs ?? '…'}</b></div>
       </div>
 
+      <ClassStats from={range.from} to={range.to} />
+
+      <h2 className="cst-title">Iðkendur</h2>
       <div className="ins-grid">
         {cards.map(([k, title, unit, color]) => (
           <section key={k} className="a-card">
