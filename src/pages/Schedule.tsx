@@ -45,7 +45,7 @@ export default function Schedule() {
   const [prog, setProg] = useState<number | null>(null)
   const [open, setOpen] = useState<number | null>(null)
   const week = mondayOf(day)
-  const { data, error } = useData((a) => a.classList(dayStart(week), dayStart(addDays(week, 7))), [week])
+  const { data, error } = useData((a) => a.classList(dayStart(week), dayStart(addDays(week, 7))), [week], 'classes')
   const classes = useMemo(() => (data ?? []).filter((c) => dayKey(new Date(c.starts_at)) === day && (prog == null || c.program_id === prog)), [data, day, prog])
   const programs = useMemo(() => {
     const m = new Map<number, string>(); (data ?? []).forEach((c) => m.set(c.program_id, c.program)); return [...m]

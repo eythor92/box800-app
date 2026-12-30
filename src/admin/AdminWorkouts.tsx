@@ -23,7 +23,7 @@ export default function AdminWorkouts() {
   const [view, setView] = useState<'day' | 'week' | 'builder'>(() => { try { return (sessionStorage.getItem('box800-wk-view') as 'day' | 'week' | 'builder') || 'week' } catch { return 'week' } })
   const [days5, setDays5] = useState(true)
   const week = mondayOf(day)
-  const { data: programs } = useData((a) => a.programs())
+  const { data: programs } = useData((a) => a.programs(), [], 'programs')
   const { data: movements, reload: reloadMov } = useData((a) => a.movements())
   const { data: workouts } = useData((a) => a.workouts(addDays(week, -7), addDays(week, 13)), [week])
   const prog = pid ?? programs?.[0]?.id ?? null

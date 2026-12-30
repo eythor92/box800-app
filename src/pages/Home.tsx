@@ -23,7 +23,7 @@ export default function Home() {
   const { data } = useData((a) => a.classList(dayStart(week), dayStart(addDays(t, 14))), [week, t])
   const { data: att } = useData((a) => a.myAttendance())
   const { data: lifts } = useData((a) => a.myLifts())
-  const { data: programs } = useData((a) => a.programs())
+  const { data: programs } = useData((a) => a.programs(), [], 'programs')
   const { data: wods } = useData((a) => a.workouts(t, t), [t])
   const { data: promos } = useData((a) => a.myPromos())
   const { data: cards } = useData((a) => a.myPunchCards())

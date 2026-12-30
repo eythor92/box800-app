@@ -58,8 +58,8 @@ export default function WorkoutView({ coach = false }: { coach?: boolean }) {
   useSwipeDays(() => setDay((d) => addDays(d, 1)), () => setDay((d) => addDays(d, -1)))
   const [prog, setProg] = useState<number | null>(params.get('p') ? Number(params.get('p')) : null)
   const week = mondayOf(day)
-  const { data: programs } = useData((a) => a.programs())
-  const { data: workouts } = useData((a) => a.workouts(week, addDays(week, 6)), [week])
+  const { data: programs } = useData((a) => a.programs(), [], 'programs')
+  const { data: workouts, loading } = useData((a) => a.workouts(week, addDays(week, 6)), [week], 'workouts')
   const pid = prog ?? programs?.[0]?.id ?? null
   const p = programs?.find((x) => x.id === pid)
   const w = (workouts ?? []).find((x) => x.program_id === pid && x.day === day)
@@ -86,7 +86,7 @@ export default function WorkoutView({ coach = false }: { coach?: boolean }) {
         {scorable && w?.id && (
           <button className="lb-link" onClick={() => nav(`/stigatafla/${w.id}?d=${day}`)}><Icon name="chart" size={20} /><span className="grow">Skoða stigatöflu</span><Icon name="next" size={18} /></button>
         )}
-        {visible ? <WorkoutRender w={w!} ctx={ctx} /> : (
+        {visible ? <WorkoutRender w={w!} ctx={ctx} /> : loading ? <div className="spinner" /> : (
           <div className="empty" style={{ marginTop: 18 }}>
             {w?.status === 'published' && w.publish_at ? `Æfingin birtist ${whenText(w.publish_at)}.` : day > today() ? 'Æfingin birtist kl. 20:00 kvöldið áður.' : 'Engin æfing skráð fyrir þennan dag.'}
           </div>

@@ -14,20 +14,26 @@ interface Ctx {
 export const AppCtx = createContext<Ctx>(null as never)
 export const useApp = () => useContext(AppCtx)
 
-/** Sækir gögn og endurhleður þegar eitthvað breytist */
-export function useData<T>(load: (api: Api) => Promise<T>, deps: unknown[] = []): { data: T | undefined; error: string | null; reload: () => void } {
-  const { api, tick } = useApp()
-  const [data, setData] = useState<T>()
+/** Síðustu gögn í minni, svo síður birtist strax þegar flakkað er á milli. Bundið við notandann og hverfur þegar appinu er lokað. */
+const seen = new Map<string, unknown>()
+
+/** Sækir gögn og endurhleður þegar eitthvað breytist. Með `cache` birtast síðustu gögn strax á meðan ný eru sótt. */
+export function useData<T>(load: (api: Api) => Promise<T>, deps: unknown[] = [], cache?: string): { data: T | undefined; error: string | null; loading: boolean; reload: () => void } {
+  const { api, tick, me } = useApp()
+  const key = cache ? [me?.id, cache, ...deps].join('|') : ''
+  const [data, setData] = useState<T | undefined>(() => (key ? seen.get(key) as T | undefined : undefined))
+  const [got, setGot] = useState<string | null>(null) // lykill gagnanna sem eru komin
   const [error, setError] = useState<string | null>(null)
   const [n, setN] = useState(0)
   const ref = useRef(load); ref.current = load
   useEffect(() => {
     let live = true
-    ref.current(api).then((d) => { if (live) { setData(d); setError(null) } }, (e) => live && setError(String(e?.message ?? e)))
+    if (key && seen.has(key)) { setData(seen.get(key) as T); setGot(key) }
+    ref.current(api).then((d) => { if (key) seen.set(key, d); if (live) { setData(d); setGot(key); setError(null) } }, (e) => live && setError(String(e?.message ?? e)))
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, tick, n, ...deps])
-  return { data, error, reload: useCallback(() => setN((x) => x + 1), []) }
+  return { data, error, loading: got !== key && !error, reload: useCallback(() => setN((x) => x + 1), []) }
 }
 
 export function useToast() {

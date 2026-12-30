@@ -16,7 +16,7 @@ export default function AdminClasses() {
   const { data: weekData } = useData((a) => view === 'week' ? a.classList(dayStart(week), dayStart(addDays(week, 7))) : Promise.resolve(null), [week, view])
   const [scope, setScope] = useState<Record<number, 'one' | 'all'>>({})
   const { data, error } = useData((a) => a.classList(dayStart(day), dayStart(addDays(day, 1))), [day])
-  const { data: programs } = useData((a) => a.programs())
+  const { data: programs } = useData((a) => a.programs(), [], 'programs')
   const { data: staff } = useData((a) => a.staff())
   const [nc, setNc] = useState<null | { program_id: number; day: string; time: string; mins: number; cap: string; coach_id: string; title: string }>(null)
   const [ec, setEc] = useState<null | { id: number; title: string; base: string; coach_id: string; cap: number; oldCap: number; oldCoach: string; oldTitle: string }>(null)
