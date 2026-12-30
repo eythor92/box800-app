@@ -11,6 +11,8 @@ export default function MyProfile() {
   const { api, me, toast, refresh, reloadMe } = useApp()
   const { data: p } = useData((a) => a.getProfile(me.id), [me.id])
   const { data: ms } = useData((a) => a.membershipsOf(me.id), [me.id])
+  const { data: cards } = useData((a) => a.myPunchCards())
+  const card = cards?.find((k) => k.punches > 1)
   const [f, setF] = useState<Partial<Profile>>({})
   const [birth, setBirth] = useState('')
   const [busy, setBusy] = useState(false)
@@ -45,6 +47,7 @@ export default function MyProfile() {
       <div className="stat" style={{ marginTop: 18 }}>
         <div className="k">Áskrift</div>
         <div className="v" style={{ fontSize: 16 }}>{ms ? (live ? `${live.plan} · ${live.ends_on ? 'gildir til ' + dayLabel(live.ends_on) : 'endurnýjast'}` : 'Engin virk áskrift') : '…'}</div>
+        {card && <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>{Math.max(0, card.punches - card.used - card.booked_ahead)} af {card.punches} skiptum eftir</div>}
         {ms && !live && <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Til að bóka tíma þarf áskrift. Hafðu samband við BOX800 eða keyptu kort í vefverslun Abler.</div>}
       </div>
 
