@@ -31,8 +31,8 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
-        // Prófunarútgáfan (PGlite) er stór og er bara sótt þegar hún er notuð
-        globIgnores: ['push-sw.js', '**/postgres*', '**/*.wasm', '**/*.data', '**/demo-*.js', 'demo/**'],
+        // Prófunarútgáfan (PGlite) er stór og er bara sótt þegar hún er notuð. Sama með HEIC-lesarann
+        globIgnores: ['push-sw.js', '**/postgres*', '**/*.wasm', '**/*.data', '**/demo-*.js', '**/heic-to*.js', 'demo/**'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

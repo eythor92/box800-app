@@ -4,19 +4,17 @@ import { useApp, useData } from '../ctx'
 import PromoCard from '../components/PromoCard'
 import { dayLabel, errMsg, today } from '../util'
 import { PLAN_GROUPS } from '../plans'
+import { looksLikeImage, openImage, toBlob } from '../image'
 
 const splitPlans = (s: string | null) => (s ?? '').split('|').map((x) => x.trim()).filter(Boolean)
 
 /** Minnkar merki í mest 600 px breidd og vistar sem PNG (heldur gegnsæi) */
 async function shrinkLogo(file: File, max = 600): Promise<Blob> {
-  const url = URL.createObjectURL(file)
-  try {
-    const img = await new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error('Gat ekki lesið myndina')); i.src = url })
-    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight))
-    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k)
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
-    return await new Promise<Blob>((ok, bad) => c.toBlob((b) => (b ? ok(b) : bad(new Error('Gat ekki unnið myndina'))), 'image/png'))
-  } finally { URL.revokeObjectURL(url) }
+  const img = await openImage(file)
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight))
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k)
+  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+  return toBlob(c, 'image/png')
 }
 
 const EMPTY = (): PromoInput => ({ partner: '', title: '', body: '', code: '', url: '', logo_url: null, audience_plan: '', starts_on: today(), ends_on: null, active: true })
@@ -53,7 +51,7 @@ export default function AdminPromos() {
   }
   async function logo(f?: File) {
     if (!f || !ed) return
-    if (!f.type.startsWith('image/')) { toast('Veldu mynd'); return }
+    if (!looksLikeImage(f)) { toast('Veldu mynd'); return }
     setBusy(true)
     try { const url = await api.uploadPromoLogo(await shrinkLogo(f)); setEd((e) => e && { ...e, logo_url: url }) }
     catch (e) { toast(errMsg(e)) } finally { setBusy(false); if (file.current) file.current.value = '' }
@@ -123,7 +121,7 @@ export default function AdminPromos() {
                   <div className="row" style={{ gap: 10 }}>
                     <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => file.current?.click()}>{busy ? 'Hleð upp…' : ed.logo_url ? 'Skipta um merki' : 'Velja mynd'}</button>
                     {ed.logo_url && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEd({ ...ed, logo_url: null })}>Fjarlægja</button>}
-                    <input ref={file} type="file" accept="image/*" hidden onChange={(e) => logo(e.target.files?.[0])} />
+                    <input ref={file} type="file" accept="image/*,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2" hidden onChange={(e) => logo(e.target.files?.[0])} />
                   </div>
                 </div>
                 <label className="field"><span>Fyrirsögn</span><input className="input" value={ed.title} onChange={(e) => setEd({ ...ed, title: e.target.value })} placeholder="T.d. 20% afsláttur í vefverslun" /></label>
