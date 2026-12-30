@@ -367,3 +367,8 @@ input[type="date"].input::-webkit-date-and-time-value { text-align: left; margin
 .crop-zoom { display: flex; align-items: center; gap: 14px; max-width: 320px; margin: 18px auto 4px; font-size: 14px; font-weight: 600; } .crop-turn { display: inline-block; padding: 10px 14px; margin-bottom: 10px; font-size: 15px; font-weight: 600; } .crop-zoom input { flex: 1; min-width: 0; height: 32px; accent-color: var(--text); }
 .crop-act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .crop-act .btn { min-height: 52px; border: 0; border-radius: 99px; font-size: 16px; font-weight: 700; letter-spacing: 0; text-transform: none; } .crop-act .btn-ghost { background: color-mix(in srgb, var(--text) 10%, transparent); } .crop-turn { text-decoration: none; }
+
+/* Prófílmynd stækkuð */
+.avatar[data-zoom] { cursor: zoom-in; }
+.av-zoom { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 100%; border: 0; background: rgba(0,0,0,.82); color: #fff; cursor: zoom-out; outline: none; touch-action: none; }
+.av-zoom img { width: min(320px, 78vw); aspect-ratio: 1; border-radius: 50%; object-fit: cover; } .av-zoom span { font-size: 20px; font-weight: 700; }

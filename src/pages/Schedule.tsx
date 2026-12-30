@@ -21,7 +21,7 @@ export function ClassRowView({ c, onOpen }: { c: ClassRow; onOpen: () => void })
         </div>
         <div className="meta"><Icon name="people" size={18} />{c.booked} | {c.cap}{c.waiting && !st.past ? `  ·  ${c.waiting} á biðlista` : ''}{locked && !st.past ? '  ·  Aðeins skráðir' : ''}</div>
       </div>
-      {st.badge ? <span className={`badge ${st.badge.cls}`}>{st.badge.text}</span> : <Avatar src={c.coach_avatar} name={c.coach_name ?? '?'} />}
+      {st.badge ? <span className={`badge ${st.badge.cls}`}>{st.badge.text}</span> : <Avatar zoom src={c.coach_avatar} name={c.coach_name ?? '?'} />}
     </button>
   )
 }

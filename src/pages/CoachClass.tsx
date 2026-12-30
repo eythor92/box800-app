@@ -73,7 +73,7 @@ export default function CoachClass() {
           <Icon name="user" stroke={1.6} color="var(--text-3)" />
           <div>
             <div className="label">Aðalþjálfari</div>
-            <div className="row" style={{ marginTop: 6 }}><Avatar src={cls.coach_avatar} name={cls.coach_name ?? '?'} size={40} ring="var(--accent)" /><span style={{ fontSize: 17 }}>{cls.coach_name ?? 'Enginn'}</span></div>
+            <div className="row" style={{ marginTop: 6 }}><Avatar zoom src={cls.coach_avatar} name={cls.coach_name ?? '?'} size={40} ring="var(--accent)" /><span style={{ fontSize: 17 }}>{cls.coach_name ?? 'Enginn'}</span></div>
           </div>
         </div>
         <div className="row" style={{ marginTop: 12, color: 'var(--text-3)', gap: 12 }}><Icon name="pin" stroke={1.6} />BOX800 · Eyravegur 57</div>
@@ -95,7 +95,7 @@ export default function CoachClass() {
         {booked.map((r) => (
           <div key={r.profile_id} style={{ borderBottom: '1px solid var(--line)', padding: '10px 16px' }}>
             <div className="row" style={{ gap: 12 }}>
-              <Avatar src={r.avatar_url} name={r.full_name} size={42} />
+              <Avatar zoom src={r.avatar_url} name={r.full_name} size={42} />
               <div className="grow ellipsis" style={{ color: 'var(--accent)', fontSize: 17 }}>
                 {r.full_name}
                 {r.first_class && <span className="badge badge-ok" style={{ marginLeft: 8, verticalAlign: 2 }}>FYRSTI TÍMI</span>}

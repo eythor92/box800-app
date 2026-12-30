@@ -66,7 +66,7 @@ export default function Leaderboard() {
           {sorted.map((r, i) => (
             <div key={r.profile_id} className={`lb-row${r.is_me ? ' me' : ''}`}>
               <span className="rk">{ranks[i]}</span>
-              <Avatar src={r.avatar_url} name={r.full_name} size={48} />
+              <Avatar zoom src={r.avatar_url} name={r.full_name} size={48} />
               <span className="grow" style={{ fontWeight: 700, fontSize: 17 }}>{r.full_name}{r.rx && <span className="badge badge-outline" style={{ marginLeft: 8 }}>{r.rx}</span>}</span>
               <b>{r.kind === 'weight' ? fmtResult({ ...r, sets: null, reps: null }) : fmtResult(r)}</b>
             </div>

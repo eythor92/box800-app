@@ -37,9 +37,9 @@ export function Icon({ name, size = 22, stroke = 1.8, color = 'currentColor', st
   )
 }
 
-export function Avatar({ src, name, size = 44, ring }: { src?: string | null; name: string; size?: number; ring?: string }) {
+export function Avatar({ src, name, size = 44, ring, zoom }: { src?: string | null; name: string; size?: number; ring?: string; zoom?: boolean }) {
   const st: React.CSSProperties = { width: size, height: size, boxShadow: ring ? `0 0 0 2px ${ring}` : undefined }
   return src
-    ? <img className="avatar" src={src} alt="" style={st} />
+    ? <img className="avatar" src={src} alt="" style={st} data-zoom={zoom ? name : undefined} />
     : <span className="avatar" style={{ ...st, fontSize: size * 0.33 }}>{name.split(/\s+/).filter(Boolean).map((x) => x[0]).join('').slice(0, 2).toUpperCase()}</span>
 }

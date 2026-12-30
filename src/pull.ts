@@ -33,7 +33,7 @@ export function installPull() {
   document.addEventListener('touchstart', (e) => {
     const t = e.target as HTMLElement
     on = !busy && e.touches.length === 1 && window.scrollY <= 0
-      && !document.querySelector('.sheet, .modal, .drawer, .a-side.open, .wc-pop, .kp, .auth')
+      && !document.querySelector('.av-zoom, .sheet, .modal, .drawer, .a-side.open, .wc-pop, .kp, .auth')
       && !t.closest('input, textarea, select, [data-nodrag]') && !scrolledInside(t)
     if (active && !busy) hide() // öryggi: fyrra strok endaði aldrei
     active = false; pull = 0; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY

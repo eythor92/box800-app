@@ -17,11 +17,13 @@ import { installTheme } from './theme'
 import { installPushClicks } from './push'
 import { installPull } from './pull'
 import { installUpdates } from './update'
+import { installAvatarZoom } from './avatarZoom'
 
 installTheme()
 installSheetDrag()
 installUpdates()
 installPull()
+installAvatarZoom()
 installPushClicks()
 
 createRoot(document.getElementById('root')!).render(

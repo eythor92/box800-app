@@ -78,7 +78,7 @@ export default function ClassSheet({ c, onClose }: { c: ClassRow; onClose: () =>
         <div className="cs-row"><Icon name="clock" size={22} /><span>{when}</span></div>
         <div className="cs-row"><Icon name="user" size={22} /><span className="label" style={{ fontSize: 13 }}>Þjálfari</span></div>
         <div className="cs-row" style={{ paddingLeft: 36, marginTop: 4 }}>
-          <Avatar src={c.coach_avatar} name={c.coach_name ?? '?'} size={44} /><span style={{ color: 'var(--accent)', fontWeight: 600 }}>{c.coach_name ?? 'Ekki ákveðið'}</span>
+          <Avatar zoom src={c.coach_avatar} name={c.coach_name ?? '?'} size={44} /><span style={{ color: 'var(--accent)', fontWeight: 600 }}>{c.coach_name ?? 'Ekki ákveðið'}</span>
         </div>
         <div className="cs-row"><Icon name="pin" size={22} /><span>BOX800 · Eyravegur 57, Selfossi</span></div>
         {!locked && <button className="cs-go" onClick={() => { onClose(); nav(`/aefing?p=${c.program_id}&d=${dayKey(d)}`) }}>Skoða æfinguna<Icon name="dumb" size={22} /></button>}
@@ -91,7 +91,7 @@ export default function ClassSheet({ c, onClose }: { c: ClassRow; onClose: () =>
         <div className="cs-list">
           {people?.map((p) => (
             <div key={p.profile_id} className="row" style={{ gap: 14, padding: '7px 0' }}>
-              <Avatar src={p.avatar_url} name={p.full_name} size={46} />
+              <Avatar zoom src={p.avatar_url} name={p.full_name} size={46} />
               <span className="grow" style={{ fontSize: 17, fontWeight: p.is_me ? 700 : 400 }}>{p.full_name}{p.is_me ? ' (þú)' : ''}</span>
               {p.checked_in && <span className="badge badge-ok">MÆTT</span>}
             </div>
@@ -103,7 +103,7 @@ export default function ClassSheet({ c, onClose }: { c: ClassRow; onClose: () =>
             <div className="cs-list">
               {queue.map((p) => (
                 <div key={p.profile_id} className="row" style={{ gap: 14, padding: '7px 0' }}>
-                  <Avatar src={p.avatar_url} name={p.full_name} size={46} />
+                  <Avatar zoom src={p.avatar_url} name={p.full_name} size={46} />
                   <span className="grow" style={{ fontSize: 17, fontWeight: p.is_me ? 700 : 400 }}>{p.pos}. {p.full_name}{p.is_me ? ' (þú)' : ''}</span>
                 </div>
               ))}

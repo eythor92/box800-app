@@ -13,7 +13,7 @@ export function useSwipeDays(onNext: () => void, onPrev: () => void) {
     const start = (e: TouchEvent) => {
       const t = e.touches[0]
       const el = e.target as HTMLElement
-      ok = e.touches.length === 1 && !document.querySelector('.sheet, .modal, .drawer')
+      ok = e.touches.length === 1 && !document.querySelector('.av-zoom, .sheet, .modal, .drawer')
         && !el.closest('.daybar, .chips, .h-scroll, .cb-tabs, input, textarea, select, [data-noswipe]')
       x0 = t.clientX; y0 = t.clientY; t0 = Date.now()
     }
